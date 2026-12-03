@@ -50,9 +50,9 @@ def load(root):
 
 
 CAPTIONS = {
-    "fig1_scope": ("Scope and pooled capital by sharing rate. (a) Mean members per conglomerate $K$ against $\\alpha$, one line per family, with the loggain rule as a dashed twin and the equal-members reference $K^*$ at $\\alpha \\in \\{0.1, 0.3, 0.5\\}$ as ticks; (b) pooled capital share against $\\alpha$. Main block to $\\alpha = 0.5$ and the same scenarios at $\\alpha = 0.6$--$0.9$ (the loggain twin exists to $0.5$), power-law cost; medians over five replications.", "fig:scope"),
-    "fig2_search": ("Decision parameters. (a), (b) Scope relative to the equal-members reference, $K/K^*$, against the proposal probability $p \\in \\{0.05, 0.2, 1\\}$ at $\\alpha = 0.3$ and $0.5$, one line per family; (c) scope against the window length $l$ at $\\alpha = 0.3$ for the two families in the lookback block, Laplace and $t_3$, moment rule solid and loggain rule dashed. Search, lookback and main blocks, power-law cost; medians over five replications.", "fig:search"),
-    "fig3_owner_return": ("Member--standalone net-return gap. (a) Mean (solid) and median (dashed) gap by family and $\\alpha$, percentage points per period; (b) the gap by conglomerate size ($K = 2$, 3--4, $5+$) at $\\alpha = 0.3$; (c) floor hits per firm-period by status (standalone solid, member dashed). From the 27 traced runs, which cover $\\alpha \\in \\{0.05, 0.1, 0.3\\}$ only.", "fig:owner_return"),
+    "fig1_scope": ("Scope and pooled capital by sharing rate. (a) Mean members per conglomerate $K$ against $\\alpha$, one line per family, with the loggain rule as a dashed twin and the equal-members reference $K^*$ at $\\alpha \\in \\{0.1, 0.3, 0.5\\}$ as ticks; (b) pooled capital share against $\\alpha$. Main block to $\\alpha = 0.5$ and the same scenarios at $\\alpha = 0.6$--$0.9$, both rules, power-law cost; medians over five replications.", "fig:scope"),
+    "fig2_search": ("Decision parameters. (a), (b) Scope relative to the equal-members reference, $K/K^*$, against the proposal probability $p \\in \\{0.05, 0.2, 1\\}$ at $\\alpha = 0.3$ and $0.5$, one line per family; (c) scope against the window length $l$ at $\\alpha = 0.3$, one line per family, moment rule solid and loggain rule dashed. Search, lookback and main blocks, power-law cost; medians over five replications.", "fig:search"),
+    "fig3_owner_return": ("Member--standalone net-return gap. (a) Mean (solid) and median (dashed) gap by family and $\\alpha$, percentage points per period; (b) the gap by conglomerate size ($K = 2$, 3--4, $5+$) at $\\alpha = 0.3$; (c) floor hits per firm-period by status (standalone solid, member dashed). From the 54 traced runs, three per family and $\\alpha$.", "fig:owner_return"),
             "fig4_hill_alpha": ("Tail exponent against the sharing rate. Hill exponent of within-market shares: medians by family over the main block, the $\\alpha = 0.6$--$0.8$ cells and the $\\alpha = 0.9$ cell as lines; the search block ($p = 0.2$ and $1$ against the baseline $0.05$) as hollow squares, one per cell; the endogenous block as one diamond per family at its median adopted rate. The exponent rises with $\\alpha$, slowly to $0.5$ and steeply beyond, and does not respond to scope: the search block raises scope by a third to two thirds at the same rate and sits on the curve.", "fig:hill"),
     "fig5_burstiness": ("Clustering of floor hits. Index of dispersion of floor hits per market-period --- the variance of the number of hits in a market-period over periods, divided by its mean --- by family and $\\alpha$, median and IQR over markets and the traced replications; the dotted line is the binomial reference $1 - p$ that independent hits at the observed rate $p$ would give. Values above it mean that hits cluster within market-periods.", "fig:burstiness"),
     "fig6_consent": ("Consent by scope. (a) Acceptance rate by size $K$ of the prospective conglomerate at $\\alpha = 0.3$ under the moment and loggain rules ($p = 0.05$ and $p = 1$); (b) the equal-weight marginal gain of the $K$-th member, the incumbents' gain from a floor-sized recruit and the marginal cost, log axis; (c) the binding member's estimated gain by $K$ (median and IQR).", "fig:consent"),
@@ -86,7 +86,7 @@ def fig1(d, c, b, out):
     # 15 Nov (C43): the moment-rule curve runs through the main block, the alpha-gap block (0.6-0.8) and the
     # alpha-0.9 cell, all copies of the main power-law scenario at their alpha; the loggain twin exists to 0.5 only.
     m = d[(d.block.isin(["main", "alpha-gap", "alpha-0.9"])) & (d.cost_type == "power_law") & (d.alpha > 0) & (d.decision_rule == "moment")]
-    mc = c[(c.block == "main") & (c.cost_type == "power_law") & (c.alpha > 0) & (c.decision_rule == "loggain")]
+    mc = c[(c.block.isin(["main", "alpha-gap", "alpha-0.9"])) & (c.cost_type == "power_law") & (c.alpha > 0) & (c.decision_rule == "loggain")]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 3.0), gridspec_kw={"wspace": 0.3})
     for f in FAMILIES:
         g = med(m[m.log_family == f], "alpha", ["K_mean", "cong_capital_share_median"])
@@ -123,12 +123,13 @@ def fig2(d, c, b, out):
     axes[0].set_title(r"(a) search, $\alpha = 0.3$", loc="left"); axes[1].set_title(r"(b) search, $\alpha = 0.5$", loc="left")
     axes[0].set_ylabel("$K / K^*$"); axes[1].set_ylabel("$K / K^*$"); axes[0].legend(loc="upper left")
     ax = axes[2]
-    w = d[(d.block.isin(["lookback", "main"])) & (d.cost_type == "power_law") & (d.alpha == 0.3) & (d.log_family.isin(["laplace", "t3"]))]
+    w = d[(d.block.isin(["lookback", "main"])) & (d.cost_type == "power_law") & (d.alpha == 0.3) & (d.log_family.isin(FAMILIES))]
     wc = c[(c.block.isin(["lookback", "main"])) & (c.cost_type == "power_law") & (c.alpha == 0.3) & (c.log_family.isin(["laplace", "t3"])) & (c.decision_rule == "loggain")]
-    for f in ["laplace", "t3"]:
+    for f in FAMILIES:
         g = med(w[w.log_family == f], "lookback", ["K_mean"]); gl = med(wc[wc.log_family == f], "lookback", ["K_mean"])
         ax.plot(g.lookback, g.K_mean, color=COLOR[f], marker=MARKER[f], label=LABEL[f])
-        ax.plot(gl.lookback, gl.K_mean, color=COLOR[f], ls="--", lw=1.0, marker=MARKER[f], mfc="white", ms=4)
+        if len(gl):   # the loggain lookback block covers Laplace and t3 only until C44b
+            ax.plot(gl.lookback, gl.K_mean, color=COLOR[f], ls="--", lw=1.0, marker=MARKER[f], mfc="white", ms=4)
     ax.set_xscale("log"); ax.set_xticks([20, 50, 100, 200, 500]); ax.set_xticklabels(["20", "50", "100", "200", "500"]); ax.minorticks_off()
     ax.set_xlabel("window length $l$"); ax.set_ylabel("mean members per conglomerate, $K$")
     ax.set_title(r"(c) window, $\alpha = 0.3$", loc="left"); ax.legend(loc="upper left")

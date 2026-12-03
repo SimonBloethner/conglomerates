@@ -136,8 +136,8 @@ def main():
     o.table("a3_burnin", ["Family", "α", "Series", "Pilot\nwindow", "Periods\n11,000–16,000", "Difference,\n% of pilot mean", "95% CI,\n± % points"], rows, "Table A3 — Burn-in check: later window against the pilot window", note="Means over replications of each run's window means; difference in per cent of the pilot-window mean; CI across the five seeds.")
 
     # A4 loggain main block
-    o.section("A4. The loggain rule as the bounded variant", "Main block, power-law cost, pilot C (same seeds as pilot D); medians over five replications. Compare Table 3.")
-    mc = c[(c.block == "main") & (c.cost_type == "power_law") & (c.decision_rule == "loggain") & (c.alpha.isin([0.05, 0.1, 0.3, 0.5]))]
+    o.section("A4. The loggain rule as the bounded variant", "Main block and the alpha cells beyond the grid, power-law cost, pilot C (same seeds as pilot D); medians over five replications. Compare Table 3.")
+    mc = c[(c.block.isin(["main", "alpha-gap", "alpha-0.9"])) & (c.cost_type == "power_law") & (c.decision_rule == "loggain") & (c.alpha.isin([0.05, 0.1, 0.3, 0.5, 0.7, 0.9]))]
     g = med(mc, ["log_family", "alpha"], ["K_mean", "cong_capital_share_median", "hill_exponent_median", "acceptance_rate", "voluntary_exits_per_period", "floor_exits_per_period"])
     rows = [[FAMTX[fm], f"{al:g}", f(g.loc[(fm, al)].K_mean, 1), f(g.loc[(fm, al)].cong_capital_share_median), f(g.loc[(fm, al)].hill_exponent_median), f(g.loc[(fm, al)].acceptance_rate), f(g.loc[(fm, al)].voluntary_exits_per_period, 1), f(g.loc[(fm, al)].floor_exits_per_period, 1)] for fm in FAM for al in [0.05, 0.1, 0.3, 0.5]]
     o.table("a4_loggain_main", ["Family", "α", "K", "Pooled", "Hill", "Accept.", "Voluntary\nexits / period", "Floor\nexits / period"], rows, "Table A4 — Main block under the loggain rule")
@@ -258,7 +258,7 @@ def main():
     want = ["current", "A_owner", "B_k10", "C_recap"]
     rows = []
     for fm in FAM:
-        for al in [0.05, 0.1, 0.3]:
+        for al in [0.05, 0.1, 0.3, 0.5, 0.7, 0.9]:
             x = es[(es.family == fm) & (es.alpha == al)].set_index("variant")
             rows.append([FAMTX[fm] if al == 0.05 else "", f"{al:g}", f"{100*x.loc['current'].did_itt_median:.2f}"] + [f"{100*x.loc[v].did_owner_median:.2f}" for v in want] + [f"{100*x.loc['current'].post_gap_owner_mean:.2f}", f"{int(x.loc['B_k10'].n_matched):,}"])
     o.table("a14_event_study", ["Family", "α", "ITT DiD", "Owner DiD:\nraw-share matching", "owner-path\nmatching", "hit-free\nk = 10", "same\nhit count", "Post-entry\ngap", "matched\nevents (B)"], rows, "Table A14 — Event study under four matchings")
@@ -273,27 +273,29 @@ def main():
     gd = pd.read_csv(P("growth_distributions.csv"))
     gd = gd[(gd.measure == "prelift")]
     o.section("A16. Growth-rate distributions of members and standalones",
-              "Per-period log growth of market share before any floor lift, market-demeaned and divided by the market's shock IQR q_m; all post-burn-in firm-periods of the 27 traced runs (moment rule). MAD/SD is 0.707 for a Laplace and 0.798 for a normal distribution; the last column is the Laplace minus the normal maximum-likelihood log-likelihood per observation. Ratios in Table A16b are member over standalone of the same cell; the reference is the pooled-return standard deviation implied by the units' actual capital weights, sqrt(mean[(1 - α + α w_i)^2 + α^2 (Σ w^2 - w_i^2)]).")
+              "Per-period log growth of market share before any floor lift, market-demeaned and divided by the market's shock IQR q_m; all post-burn-in firm-periods of the 54 traced runs (moment rule). MAD/SD is 0.707 for a Laplace and 0.798 for a normal distribution; the last column is the Laplace minus the normal maximum-likelihood log-likelihood per observation. Ratios in Table A16b are member over standalone of the same cell; the reference is the pooled-return standard deviation implied by the units' actual capital weights, sqrt(mean[(1 - α + α w_i)^2 + α^2 (Σ w^2 - w_i^2)]).")
     rows = []
     for fm in ["normal", "laplace", "t3"]:
-        for al in [0.05, 0.1, 0.3]:
+        for al in [0.05, 0.1, 0.3, 0.5, 0.7, 0.9]:
             for st in ["standalone", "member"]:
                 r = gd[(gd.table == "status") & (gd.family == fm) & (gd.alpha == al) & (gd.status == st)].iloc[0]
                 rows.append([FAMTX[fm] if (al == 0.05 and st == "standalone") else "", f"{al:g}" if st == "standalone" else "", st,
                              f(r.sd, 3), f(r.iqr, 3), f(r["skew"], 2), f(r.p1, 2), f(r.p99, 2), f(r.mad_sd, 3), f"{r.ll_laplace - r.ll_normal:+.3f}"])
     o.table("a16_growth_status", ["Family", "α", "Status", "sd", "IQR", "skew", "p1", "p99", "MAD/SD", "LL Laplace\nminus normal"], rows,
             "Table A16 — Growth-rate distributions by status")
-    rows = []
-    for fm in ["normal", "laplace", "t3"]:
-        for al in [0.05, 0.1, 0.3]:
-            sa = gd[(gd.table == "status") & (gd.family == fm) & (gd.alpha == al) & (gd.status == "standalone")].iloc[0]
-            for grp in ["2", "3-4", "5+"]:
-                r = gd[(gd.table == "K") & (gd.family == fm) & (gd.alpha == al) & (gd.group == grp)].iloc[0]
-                rows.append([FAMTX[fm] if (al == 0.05 and grp == "2") else "", f"{al:g}" if grp == "2" else "", grp.replace("-", "–"), f(r.mean_K, 1),
-                             f(r.sd / sa.sd, 3), f(r.ref_sd, 3), f(r.p1 / sa.p1, 3), f(r.p99 / sa.p99, 3)])
-    o.table("a16b_growth_by_K", ["Family", "α", "K", "mean K", "sd ratio", "reference", "p1 ratio", "p99 ratio"], rows,
-            "Table A16b — Members' growth-rate scale and tails by unit size, relative to standalones",
-            note="A member's lower tail is cut more than its scale (p1 ratio below the sd ratio) and its upper tail less; the scale itself is what linear pooling of gross returns predicts.")
+    # C44: six alphas make one table too tall for a page; split at alpha = 0.5 (a16b: 0.05-0.3, a16c: 0.5-0.9)
+    for name, alphas, cap in [("a16b_growth_by_K", [0.05, 0.1, 0.3], "Table A16b — Members' growth-rate scale and tails by unit size, relative to standalones, α ≤ 0.3"),
+                              ("a16c_growth_by_K_high", [0.5, 0.7, 0.9], "Table A16c — Members' growth-rate scale and tails by unit size, relative to standalones, α ≥ 0.5")]:
+        rows = []
+        for fm in ["normal", "laplace", "t3"]:
+            for al in alphas:
+                sa = gd[(gd.table == "status") & (gd.family == fm) & (gd.alpha == al) & (gd.status == "standalone")].iloc[0]
+                for grp in ["2", "3-4", "5+"]:
+                    r = gd[(gd.table == "K") & (gd.family == fm) & (gd.alpha == al) & (gd.group == grp)].iloc[0]
+                    rows.append([FAMTX[fm] if (al == alphas[0] and grp == "2") else "", f"{al:g}" if grp == "2" else "", grp.replace("-", "–"), f(r.mean_K, 1),
+                                 f(r.sd / sa.sd, 3), f(r.ref_sd, 3), f(r.p1 / sa.p1, 3), f(r.p99 / sa.p99, 3)])
+        o.table(name, ["Family", "α", "K", "mean K", "sd ratio", "reference", "p1 ratio", "p99 ratio"], rows, cap,
+                note="A member's lower tail is cut more than its scale (p1 ratio below the sd ratio) and its upper tail less; the scale itself is what linear pooling of gross returns predicts.")
 
     # A18 concentration (14 Nov): within-market HHI, top-decile owners' capital share, effective members, assortativity
     o.section("A18. Concentration within markets and across owners", "Main block to α = 0.5, the same scenarios at α = 0.7 and 0.9 (C43, C38), power law, moment rule; medians over five replications of each run's median snapshot. Top decile: capital held by the largest ten per cent of owning units, a conglomerate counted as one owner. K_eff/K: inverse Herfindahl of members' capital weights over K. Assortativity: dispersion of members' market IQRs relative to a random set of the same size.")
@@ -331,10 +333,10 @@ def main():
         x = rm[(rm.family == fm) & (rm.alpha == al) & (rm["sample"] == smp) & (rm.status == st) & (rm.measure == me)]
         return float(x.value.iloc[0]) if len(x) else np.nan
     o.section("A17. Rank mobility and persistence within markets",
-              "From the 27 traced runs plus nine traced α = 0 runs (moment rule, power law; means over three replications). Ranks are of log market share within the market (50 firms) at an origin t every 100 periods and at t + 100. Spearman: rank correlation across the two dates; top-decile persistence: share of a market's five largest firms at t still among the five largest at t + 100; leader turnover: share of markets whose largest firm has changed; mean rank change: mean absolute change in rank. The hit-free sample drops every firm lifted at the floor in (t, t + 100] and re-ranks the rest. Owners: owning units across the economy, a conglomerate counted once. α = 0 is the standalone baseline.")
+              "From the 54 traced runs plus nine traced α = 0 runs (moment rule, power law; means over three replications). Ranks are of log market share within the market (50 firms) at an origin t every 100 periods and at t + 100. Spearman: rank correlation across the two dates; top-decile persistence: share of a market's five largest firms at t still among the five largest at t + 100; leader turnover: share of markets whose largest firm has changed; mean rank change: mean absolute change in rank. The hit-free sample drops every firm lifted at the floor in (t, t + 100] and re-ranks the rest. Owners: owning units across the economy, a conglomerate counted once. α = 0 is the standalone baseline.")
     rows = []
     for fm in ["normal", "laplace", "t3"]:
-        for al in [0.0, 0.05, 0.1, 0.3]:
+        for al in [0.0, 0.05, 0.1, 0.3, 0.5, 0.7, 0.9]:
             rows.append([FAMTX[fm] if al == 0.0 else "", f"{al:g}",
                          f"{rmv(fm, al, 'all', 'all', 'spearman'):.2f} / {rmv(fm, al, 'hitfree', 'all', 'spearman'):.2f}",
                          f"{rmv(fm, al, 'all', 'all', 'top_persist'):.2f} / {rmv(fm, al, 'hitfree', 'all', 'top_persist'):.2f}",
@@ -348,7 +350,7 @@ def main():
             note="Pooling lowers rank mobility within markets in every family (persistence rises with the sharing rate) and makes the top decile of owners more persistent; the hit-free columns show that part, not all, of the fall is fewer recapitalizations at the floor.")
     rows = []
     for fm in ["normal", "laplace", "t3"]:
-        for al in [0.05, 0.1, 0.3]:
+        for al in [0.05, 0.1, 0.3, 0.5, 0.7, 0.9]:
             rows.append([FAMTX[fm] if al == 0.05 else "", f"{al:g}",
                          f"{rmv(fm, al, 'all', 'member', 'top_persist'):.2f} / {rmv(fm, al, 'all', 'standalone', 'top_persist'):.2f}",
                          f"{rmv(fm, al, 'all', 'member', 'mean_abs_drank'):.1f} / {rmv(fm, al, 'all', 'standalone', 'mean_abs_drank'):.1f}",

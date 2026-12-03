@@ -23,14 +23,14 @@ endogenous $\alpha$ & $\alpha_C$ renegotiated by each unit, start 0.1; all four 
 $\alpha$ beyond the grid & the main power-law scenarios at $\alpha \in \{0.6, 0.7, 0.8, 0.9\}$ & all three & 0.6--0.9 & 60 \\
 \addlinespace[3pt]
 \multicolumn{5}{l}{\emph{Decisions}} \\
-lookback & $l \in \{20, 50, 100, 200, 500\}$ & Laplace, $t_3$ & 0.1, 0.3 & 100 \\
+lookback & $l \in \{20, 50, 100, 200, 500\}$ & all three & 0.1, 0.3 & 150 \\
 search & $p \in \{0.2, 1\}$ & all three & 0.05, 0.1, 0.3, 0.5 & 120 \\
 \addlinespace[3pt]
 \multicolumn{5}{l}{\emph{Rule controls (3.3)}} \\
 cv & exact replay minus its first-order term & all three & 0.1, 0.3, 0.5 & 45 \\
 accept & every feasible proposal accepted, no voluntary exit & all three & 0.1, 0.3, 0.5 & 45 \\
 \midrule
-total &  &  &  & 2,145 \\
+total &  &  &  & 2,195 \\
 \bottomrule
 \end{tabular}
 \par\smallskip\begin{minipage}{0.95\linewidth}\footnotesize Five replications per cell; ``grid'' is the nine-value $\alpha$ grid of the main block; power-law cost unless stated. The homogeneous block's 60 loggain runs are part of the design; every other moment-rule cell outside the $\nu$ block and the $\alpha$ cells beyond the grid is also run under the loggain rule with the same seeds (1,845 runs, not in the table).\end{minipage}

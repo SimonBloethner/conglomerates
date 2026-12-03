@@ -132,7 +132,7 @@ def table2(sc, out):
         ["endogenous $\\alpha$", "$\\alpha_C$ renegotiated by each unit, start 0.1; all four cost schedules", "all three", "--", f"{n('endogenous-alpha'):,}"],
         ["$\\alpha$ beyond the grid", "the main power-law scenarios at $\\alpha \\in \\{0.6, 0.7, 0.8, 0.9\\}$", "all three", "0.6--0.9", f"{n('alpha-0.9', 'alpha-gap'):,}"],
         G("Decisions"),
-        ["lookback", "$l \\in \\{20, 50, 100, 200, 500\\}$", "Laplace, $t_3$", "0.1, 0.3", f"{n('lookback'):,}"],
+        ["lookback", "$l \\in \\{20, 50, 100, 200, 500\\}$", "all three", "0.1, 0.3", f"{n('lookback'):,}"],
         ["search", "$p \\in \\{0.2, 1\\}$", "all three", "0.05, 0.1, 0.3, 0.5", f"{n('search'):,}"],
         G("Rule controls (3.3)"),
         ["cv", "exact replay minus its first-order term", "all three", "0.1, 0.3, 0.5", f"{n('cv'):,}"],
@@ -155,7 +155,7 @@ def table3(d, c, b, out):
     K*, K/K*, pooled share, acceptance); table3t_turnover.tex holds exits and floor hits."""
     A = [0.05, 0.1, 0.3, 0.5, 0.7, 0.9]   # 0.7 from the alpha-gap block, 0.9 from the alpha-0.9 block (C43, C38)
     m = d[(d.block.isin(["main", "alpha-gap", "alpha-0.9"])) & (d.cost_type == "power_law") & (d.alpha.isin(A)) & (d.decision_rule == "moment")]
-    mc = c[(c.block == "main") & (c.cost_type == "power_law") & (c.alpha.isin(A)) & (c.decision_rule == "loggain")]
+    mc = c[(c.block.isin(["main", "alpha-gap", "alpha-0.9"])) & (c.cost_type == "power_law") & (c.alpha.isin(A)) & (c.decision_rule == "loggain")]
     cols = ["K_mean", "cong_capital_share_median", "floor_exits_per_period", "voluntary_exits_per_period", "acceptance_rate",
             "floor_hit_rate_member_status", "floor_hit_rate_standalone_status"]
     g = med(m, ["log_family", "alpha"], cols)
@@ -291,7 +291,7 @@ def table4(root, out):
     dec = dec.groupby(["family", "alpha"]).mean(numeric_only=True)
     rows, rows_k, rows_h = [], [], []
     for fam in FAM:
-        for a in [0.05, 0.1, 0.3]:
+        for a in [0.05, 0.1, 0.3, 0.5, 0.7, 0.9]:
             r = p.loc[(fam, a)]; s = dec.loc[(fam, a)]
             lab = FAMTEX[fam] if a == 0.05 else ""
             rows.append([lab, f"{a:g}", f(100 * r.diff_fe_mean, 2), f(100 * r.diff_fe_median, 2), f(s.share_ordinary, 2),
@@ -301,7 +301,7 @@ def table4(root, out):
         if fam != FAM[-1]:
             rows.append("midrule"); rows_k.append("midrule"); rows_h.append("midrule")
     note = ("Owner return: next-period log change of the firm's market share net of floor recapitalization; gap = member $-$ standalone "
-            "within market $\\times$ size decile, in percentage points per period; 27 traced runs, means over three replications. "
+            "within market $\\times$ size decile, in percentage points per period; 54 traced runs (three per family and $\\alpha$), means over three replications. "
             "Ordinary: share of the mean gap accruing in periods without a floor hit. Hazard ratio: floor hits per standalone-period "
             "over floor hits per member-period, same cells (Table~\\ref{tab:hazard}).")
     open(os.path.join(out, "table4_owner_return.tex"), "w").write(
