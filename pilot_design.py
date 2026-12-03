@@ -32,6 +32,10 @@ Blocks:
   search p = 1 45, endogenous α power_law 15), same cell ids and seeds as their counterparts (C36)
 
 Total: 2145 runs
+
+C44: pilot_c/scenarios.json appends the loggain twins of pilot D's alpha-gap and alpha-0.9 scenarios (3 families ×
+α {0.6, 0.7, 0.8, 0.9} × 5 reps = 60, ids 2145-2204, built in pilot_design_d.generate_loggain_twins); the 2,145
+scenarios of generate_all_scenarios() are unchanged.
 """
 import json
 import os
@@ -225,15 +229,16 @@ def generate_cost_level_block(scenarios, scenario_id, cell_id):
     return scenario_id, cell_id
 
 
-def generate_lookback_block(scenarios, scenario_id, cell_id):
+def generate_lookback_block(scenarios, scenario_id, cell_id, families=('laplace', 't3'),
+                            lookbacks=(20, 50, 100, 200)):
     """
     Lookback: (laplace + t3) × power_law × 4 lookbacks × 2 α × 5 reps = 80 runs
     Lookbacks: [20, 50, 100, 200] (lookback 500 is generate_lookback500_block)
     α values: [0.1, 0.3]
+    C44: families and lookbacks are arguments (defaults: the pilot C block above, unchanged); pilot D's normal
+    lookback cells (pilot_design_d.generate_lookback_normal) call it with ['normal'] and l up to 500.
     """
-    families = ['laplace', 't3']
     cost_form = 'power_law'
-    lookbacks = [20, 50, 100, 200]
     alpha_values = [0.1, 0.3]
 
     for family in families:
@@ -719,8 +724,11 @@ def main():
     print(f"  Total: {len(scenarios)} runs")
     print()
 
-    # Note: T and burn_in will be set after burn-in analysis
-    # For now, write scenarios without T/burn_in
+    # C44: pilot_c/scenarios.json also holds the 60 loggain twins of pilot D's alpha-gap and alpha-0.9 scenarios
+    # (ids 2145-2204, pilot_design_d.generate_pilot_c_scenarios); generate_all_scenarios() stays the 2,145 above.
+    import pilot_design_d
+    scenarios = pilot_design_d.generate_pilot_c_scenarios()
+    print(f"  C44 loggain twins: {len(scenarios) - 2145} runs; file total {len(scenarios)}")
     output_path = write_scenarios_json(scenarios)
 
     # Print burn-in scenario info

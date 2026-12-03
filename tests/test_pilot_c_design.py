@@ -506,9 +506,13 @@ def test_exit_review_every_not_used_by_pilot():
 
 
 def test_scenarios_json_matches_design():
-    """C28: committed pilot_c/scenarios.json equals what pilot_design.main() writes."""
+    """C28: committed pilot_c/scenarios.json equals what pilot_design.main() writes (C44: the 2,145 scenarios of
+    generate_all_scenarios() followed by the 60 loggain twins of pilot_design_d.generate_loggain_twins)."""
+    import pilot_design_d
     expected = generate_all_scenarios()
     set_burn_in_params(expected, T, BURN_IN)
+    assert expected == pilot_design_d.generate_pilot_c_scenarios()[:len(expected)]
+    expected = pilot_design_d.generate_pilot_c_scenarios()
     expected = json.loads(json.dumps(expected))  # same round trip as write_scenarios_json
 
     with open('pilot_c/scenarios.json') as f:

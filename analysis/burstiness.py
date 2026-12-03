@@ -3,6 +3,7 @@ Clustering of floor hits within markets, from the 27 traced runs.
 
 Usage (from the repository root):
     python analysis/burstiness.py <trace_dir>      # writes pilot_c/burstiness_summary.csv
+    C44: --alphas 0.5,0.7,0.9 selects those traces and appends their rows to the file (run_traces.append_csv).
 
 For each trace: n[m, t] = number of firms in market m that hit the floor in period t (t >= burn_in).
 Under a constant hazard with independent firms, n[m, t] is binomial and its index of dispersion
@@ -25,7 +26,7 @@ from scipy.stats import binom
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'analysis'))
-from run_traces import select  # noqa: E402
+from run_traces import select, pop_alphas, append_csv, ALPHAS  # noqa: E402
 sys.path.insert(0, ROOT)
 from pilots import pop_pilot  # noqa: E402
 
@@ -54,10 +55,11 @@ def burstiness(floor, home, burn_in):
 
 def main():
     PDIR = 'pilot_' + pop_pilot()  # C37: --pilot c|d
+    alphas = pop_alphas()  # C44
     trace_dir = sys.argv[1]
     scenarios = json.load(open(os.path.join(ROOT, PDIR, 'scenarios.json')))
     rows = []
-    for s in select(scenarios):
+    for s in select(scenarios, alphas or ALPHAS):
         tag = f"{s['log_family']}_a{s['alpha']}_r{s['rep']}"
         z = np.load(os.path.join(trace_dir, tag + '.npz'))
         row = dict(family=s['log_family'], alpha=s['alpha'], rep=s['rep'], scenario_id=s['scenario_id'],
@@ -66,6 +68,9 @@ def main():
         rows.append(row)
         print(tag, {k: round(v, 4) for k, v in row.items() if k.startswith(('D_', 'share', 'hits'))}, flush=True)
     out = os.path.join(ROOT, PDIR, 'burstiness_summary.csv')
+    if alphas is not None:  # C44
+        append_csv(out, pd.DataFrame(rows))
+        return
     pd.DataFrame(rows).to_csv(out, index=False)
     print('wrote', out, len(rows))
 

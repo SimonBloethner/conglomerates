@@ -14,6 +14,9 @@ from the double argsort of the shares as in the model. Windows: `all` = rows 1..
 statistics), `post` = rows burn_in + 1..T. Per trace and window, the distribution over the M x N firms: mean, p10,
 p25, p50, p75, p90, and for the range the share of firms at the maximum N - 1.
 
+C44: <trace_dir> --alphas 0.5,0.7,0.9 [--range-sd] reads those traces (pilot D blocks main, alpha-gap, alpha-0.9)
+and appends their rows to rank_mobility.csv (rank_range_sd.csv) with run_traces.append_csv.
+
 <trace_dir> holds <family>_a<alpha>_r<rep>.npz for the 27 traced main power-law cells (alpha 0.05, 0.1, 0.3) and,
 if present, the nine alpha = 0 cells (analysis/run_traces.py --alpha0, the standalone baseline). Each trace is
 checked against its result pickle (<pilot>/results): floor hits per step agree.
@@ -69,6 +72,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'analysis'))
 from pilots import pop_pilot  # noqa: E402
+from run_traces import TRACE_BLOCKS  # noqa: E402  (C44: main, alpha-gap, alpha-0.9)
 
 LAGS = [10, 50, 100, 500]
 STEP = 100
@@ -233,10 +237,10 @@ def range_sd_rows(ls, M, N, burn_in, meta):
     return rows
 
 
-def main_range_sd(trace_dir, pdir):
+def main_range_sd(trace_dir, pdir, alphas=None):
     scenarios = json.load(open(os.path.join(ROOT, pdir, 'scenarios.json')))
     rows = []
-    for s in select(scenarios, ALPHAS):
+    for s in select(scenarios, alphas or ALPHAS):
         tag = f"{s['log_family']}_a{s['alpha']}_r{s['rep']}"
         path = os.path.join(trace_dir, tag + '.npz')
         if not os.path.exists(path):
@@ -251,6 +255,10 @@ def main_range_sd(trace_dir, pdir):
                    f"all: range p50 {v[('all', 'rank_range', 'p50')]:.0f} sd p50 {v[('all', 'rank_sd', 'p50')]:.2f}",
               flush=True)
     df = pd.DataFrame(rows)
+    if alphas is not None:  # C44
+        from run_traces import append_csv
+        append_csv(os.path.join(ROOT, pdir, 'rank_range_sd.csv'), df)
+        return
     df.to_csv(os.path.join(ROOT, pdir, 'rank_range_sd.csv'), index=False)
     print('wrote', os.path.join(pdir, 'rank_range_sd.csv'), len(df), 'rows')
 
@@ -283,17 +291,17 @@ def select(scenarios, alphas):
     for fam in FAMILIES:
         for a in alphas:
             for r in REPS:
-                m = [s for s in scenarios if s['block'] == 'main' and s['cost_type'] == 'power_law'
+                m = [s for s in scenarios if s['block'] in TRACE_BLOCKS and s['cost_type'] == 'power_law'
                      and s['log_family'] == fam and abs(s['alpha'] - a) < 1e-9 and s['rep'] == r]
                 assert len(m) == 1, (fam, a, r, len(m))
                 out.append(m[0])
     return out
 
 
-def main_compute(trace_dir, pdir):
+def main_compute(trace_dir, pdir, alphas=None):
     scenarios = json.load(open(os.path.join(ROOT, pdir, 'scenarios.json')))
     rows = []
-    for s in select(scenarios, ALPHAS):
+    for s in select(scenarios, alphas or ALPHAS):
         tag = f"{s['log_family']}_a{s['alpha']}_r{s['rep']}"
         path = os.path.join(trace_dir, tag + '.npz')
         if not os.path.exists(path):
@@ -310,6 +318,10 @@ def main_compute(trace_dir, pdir):
         print(tag, ' '.join(f"h={h}: rho {v.get((h, 'all', 'all', 'spearman'), np.nan):.3f}/"
                             f"{v.get((h, 'hitfree', 'all', 'spearman'), np.nan):.3f}" for h in LAGS), flush=True)
     df = pd.DataFrame(rows)
+    if alphas is not None:  # C44
+        from run_traces import append_csv
+        append_csv(os.path.join(ROOT, pdir, 'rank_mobility.csv'), df)
+        return
     df.to_csv(os.path.join(ROOT, pdir, 'rank_mobility.csv'), index=False)
     print('wrote', os.path.join(pdir, 'rank_mobility.csv'), len(df), 'rows')
 
@@ -382,17 +394,19 @@ def tables(pdir, h=100):
 
 def main():
     pdir = 'pilot_' + pop_pilot()
+    from run_traces import pop_alphas
+    alphas = pop_alphas()  # C44
     if '--range-sd-tables' in sys.argv:
         range_sd_tables(pdir)
         return
     if '--range-sd' in sys.argv:
-        main_range_sd(sys.argv[1], pdir)
+        main_range_sd(sys.argv[1], pdir, alphas)
         return
     if '--tables' in sys.argv:
         hh = int(sys.argv[sys.argv.index('--h') + 1]) if '--h' in sys.argv else 100
         tables(pdir, hh)
         return
-    main_compute(sys.argv[1], pdir)
+    main_compute(sys.argv[1], pdir, alphas)
 
 
 if __name__ == '__main__':

@@ -4,6 +4,9 @@ C41: growth-rate distributions of members and standalones, from the 27 pilot D t
 Usage (from the repository root):
     python analysis/growth_distributions.py <trace_dir> [--pilot d]       # CSVs and the figure
     python analysis/growth_distributions.py --tables [--pilot d]          # markdown tables from the CSVs (stdout)
+    C44: <trace_dir> --alphas 0.5,0.7,0.9 selects those traces and appends their rows to both CSVs
+    (run_traces.append_csv); the density figure is drawn at FIG_ALPHA only, so it is redrawn only if FIG_ALPHA is
+    among the selected alphas.
 
 Trace layout (collaborative_growth.model, trace_path): logshare and cong are (T + 1, F), row t + 1 is the state
 after step t (row 0 the initial state); floor is (F, T), floor[i, t] is a floor lift in step t; home is (F,).
@@ -227,9 +230,9 @@ def cell_rows(family, alpha, panel, measures=MEASURES):
     return rows
 
 
-def select_traces(scenarios):
-    from run_traces import select
-    return select(scenarios)
+def select_traces(scenarios, alphas=None):
+    from run_traces import select, ALPHAS
+    return select(scenarios, alphas or ALPHAS)
 
 
 def load_q(pdir, scenario_id):
@@ -244,9 +247,9 @@ def histogram(x, edges):
     return h / (len(x) * np.diff(edges))
 
 
-def main_compute(trace_dir, pdir):
+def main_compute(trace_dir, pdir, alphas=None):
     scenarios = json.load(open(os.path.join(ROOT, pdir, 'scenarios.json')))
-    sel = select_traces(scenarios)
+    sel = select_traces(scenarios, alphas)
     rows, excl = [], []
     edges = np.linspace(-8, 8, 161)
     fig_data = {}
@@ -282,6 +285,15 @@ def main_compute(trace_dir, pdir):
     df = pd.DataFrame(rows)
     cols = ['table', 'family', 'alpha', 'measure', 'status', 'group', 'mean_K', 'mean_lag_logshare', 'ref_sd'] + STAT_COLS
     df = df[cols]
+    if alphas is not None:  # C44: append to both files
+        from run_traces import append_csv
+        append_csv(os.path.join(ROOT, pdir, 'growth_distributions.csv'), df)
+        append_csv(os.path.join(ROOT, pdir, 'growth_distributions_exclusions.csv'), pd.DataFrame(excl))
+        if fig_data:
+            figure(fig_data, edges)
+        else:
+            print(f'figure not redrawn: alpha = {FIG_ALPHA} is not among {alphas}')
+        return
     df.to_csv(os.path.join(ROOT, pdir, 'growth_distributions.csv'), index=False)
     pd.DataFrame(excl).to_csv(os.path.join(ROOT, pdir, 'growth_distributions_exclusions.csv'), index=False)
     figure(fig_data, edges)
@@ -327,11 +339,13 @@ def figure(fig_data, edges):
 
 def main():
     pdir = 'pilot_' + pop_pilot()
+    from run_traces import pop_alphas
+    alphas = pop_alphas()  # C44
     args = [a for a in sys.argv[1:]]
     if args == ['--tables']:
         tables(pdir)
     elif len(args) == 1:
-        main_compute(args[0], pdir)
+        main_compute(args[0], pdir, alphas)
     else:
         print(__doc__)
         sys.exit(1)

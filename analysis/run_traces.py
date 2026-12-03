@@ -27,6 +27,11 @@ C38, alternative matchings on the existing traces (no model run):
         over the 3 reps by family x alpha x variant); checks that the 'current' variant reproduces
         <pilot>/event_study_summary.csv (n_matched, DiD medians) and stops otherwise.
 
+C44, the traced runs at alpha 0.5, 0.7, 0.9 (main, alpha-gap and alpha-0.9 blocks of pilot D, reps 0-2):
+    every call above takes --alphas 0.5,0.7,0.9 (select(..., alphas)); --merge and --merge-matching then read only
+    those 27 per-trace files and APPEND their rows to the summary files (append_csv: the existing text is kept byte
+    for byte, the header must match, and no (family, alpha) of the new rows may already be in the file).
+
 C42, the alpha = 0 traces (the standalone baseline for analysis/rank_mobility.py):
     python analysis/run_traces.py <trace_dir> --alpha0 --index K --pilot d     # K in 0..8
         reruns the main power-law alpha = 0 scenario of family K // 3 and rep K % 3 with trace_path set ->
@@ -46,7 +51,11 @@ from pilots import pop_pilot                          # noqa: E402
 PDIR = 'pilot_c'  # C37: set from --pilot c|d in main(); pilot D reads pilot_d/scenarios.json (moment rule)
 FAMILIES = ['normal', 'laplace', 't3']
 ALPHAS = [0.05, 0.1, 0.3]
+ALPHAS_C44 = [0.5, 0.7, 0.9]
 REPS = [0, 1, 2]
+# C44: alpha 0.7 is in pilot D's alpha-gap block, 0.9 in alpha-0.9; the alpha grids of the three do not overlap, so
+# selecting over all three leaves every earlier selection unchanged
+TRACE_BLOCKS = ('main', 'alpha-gap', 'alpha-0.9')
 # C38: (variant, match, hitfree_k); 'current' is the C29-C37 matching (raw log share at entry)
 MATCHINGS = [('current', 'raw', None), ('A_owner', 'owner', None),
              ('B_k5', 'raw', 5), ('B_k10', 'raw', 10), ('B_k20', 'raw', 20), ('C_recap', 'recap', None)]
@@ -58,6 +67,49 @@ MATCHING_COLS = ['n_events', 'n_matched', 'share_floor_before', 'did_itt_median'
                  'pre_gap_mean', 'post_gap_mean', 'pre_gap_owner_mean', 'post_gap_owner_mean',
                  'pre_gap_owner_median', 'post_gap_owner_median',
                  'joiner_before_owner', 'joiner_after_owner', 'control_before_owner', 'control_after_owner']
+
+
+def pop_alphas(argv=None):
+    """C44: remove `--alphas a,b,c` from argv (sys.argv by default) and return the list of floats, or None."""
+    argv = sys.argv if argv is None else argv
+    if '--alphas' not in argv:
+        return None
+    k = argv.index('--alphas')
+    alphas = [float(x) for x in argv[k + 1].split(',')]
+    del argv[k:k + 2]
+    return alphas
+
+
+def tags(alphas):
+    return [f"{fam}_a{a}_r{r}" for fam in FAMILIES for a in alphas for r in REPS]
+
+
+def append_csv(path, df, keys=('family', 'alpha'), stored_columns=False):
+    """C44: append the rows of df to the CSV at path. The file's existing text is kept byte for byte (the new rows
+    are written by to_csv and their data lines added after it); the header must be the file's, and no value of
+    `keys` in df may already occur in the file. stored_columns=True: df may carry more columns than the file (the
+    stored columns must be among them, in the same order); only the file's columns are written."""
+    import io
+    old_text = open(path).read()
+    assert old_text.endswith('\n'), path
+    old = pd.read_csv(path)
+    if stored_columns:
+        cols = list(old.columns)
+        assert [c for c in df.columns if c in cols] == cols, f'{path}: stored columns missing or reordered'
+        extra = [c for c in df.columns if c not in cols]
+        if extra:
+            print(f'{path}: {len(extra)} columns not in the stored schema, not written: {extra}')
+        df = df[cols]
+    buf = io.StringIO()
+    df.to_csv(buf, index=False)
+    head, body = buf.getvalue().split('\n', 1)
+    assert head == old_text.split('\n', 1)[0], f'{path}: header differs'
+    dup = old[list(keys)].merge(df[list(keys)].drop_duplicates(), on=list(keys))
+    assert dup.empty, f'{path}: rows for {dup.drop_duplicates().values.tolist()} already present'
+    with open(path, 'a') as f:
+        f.write(body)
+    assert open(path).read().startswith(old_text)
+    print(f'appended {len(df)} rows to {path} (existing {len(old)} rows unchanged)')
 
 
 def matching_rows(s, tp):
@@ -80,8 +132,11 @@ def matching_rows(s, tp):
     return rows
 
 
-def merge_matching(events_dir):
-    parts = sorted(f for f in os.listdir(events_dir) if f.endswith('_matching.csv'))
+def merge_matching(events_dir, alphas=None):
+    if alphas is None:
+        parts = sorted(f for f in os.listdir(events_dir) if f.endswith('_matching.csv'))
+    else:  # C44: only the selected traces, appended below
+        parts = sorted(t + '_matching.csv' for t in tags(alphas))
     assert len(parts) == 27, f'expected 27 per-trace matching files, found {len(parts)}'
     by_rep = pd.concat([pd.read_csv(os.path.join(events_dir, f)) for f in parts], ignore_index=True)
     order = {name: i for i, (name, _, _) in enumerate(MATCHINGS)}
@@ -92,11 +147,16 @@ def merge_matching(events_dir):
     cur = by_rep[by_rep.variant == 'current'].merge(ref, on=['family', 'alpha', 'rep'], suffixes=('', '_ref'))
     assert len(cur) == 27
     for c in ('n_matched', 'did_itt_median', 'did_owner_median'):
-        assert np.allclose(cur[c], cur[c + '_ref'], rtol=1e-9, atol=1e-12), c
-    by_rep.to_csv(os.path.join(ROOT, PDIR, 'event_study_matching_by_rep.csv'), index=False)
+        assert np.allclose(cur[c], cur[c + '_ref'], rtol=1e-9, atol=1e-12, equal_nan=True), c
     means = (by_rep.groupby(['family', 'alpha', 'variant', 'match', 'hitfree_k'], dropna=False, sort=False)
              [MATCHING_COLS].mean().reset_index())
     means.insert(5, 'n_reps', by_rep.groupby(['family', 'alpha', 'variant'], sort=False).size().values)
+    if alphas is not None:  # C44
+        append_csv(os.path.join(ROOT, PDIR, 'event_study_matching_by_rep.csv'), by_rep)
+        append_csv(os.path.join(ROOT, PDIR, 'event_study_matching.csv'), means)
+        print('merged', len(parts), 'traces;', len(means), 'rows appended; current matching reproduces the summary')
+        return
+    by_rep.to_csv(os.path.join(ROOT, PDIR, 'event_study_matching_by_rep.csv'), index=False)
     means.to_csv(os.path.join(ROOT, PDIR, 'event_study_matching.csv'), index=False)
     print('merged', len(parts), 'traces;', len(means), 'rows; current matching reproduces the C37 summary')
 
@@ -106,7 +166,7 @@ def select(scenarios, alphas=ALPHAS):
     for fam in FAMILIES:
         for a in alphas:
             for r in REPS:
-                m = [s for s in scenarios if s['block'] == 'main' and s['cost_type'] == 'power_law'
+                m = [s for s in scenarios if s['block'] in TRACE_BLOCKS and s['cost_type'] == 'power_law'
                      and s['log_family'] == fam and abs(s['alpha'] - a) < 1e-9 and s['rep'] == r]
                 assert len(m) == 1, (fam, a, r, len(m))
                 out.append(m[0])
@@ -133,6 +193,7 @@ def run_one(s, trace_path, quick):
 def main():
     global PDIR
     PDIR = 'pilot_' + pop_pilot()
+    alphas = pop_alphas()  # C44
     trace_dir = sys.argv[1]
     quick = '--quick' in sys.argv
     events_dir = os.path.join(ROOT, PDIR, 'events')
@@ -140,13 +201,20 @@ def main():
     os.makedirs(trace_dir, exist_ok=True)
     os.makedirs(events_dir, exist_ok=True)
     if '--merge' in sys.argv:
+        if alphas is not None:  # C44: append the 27 selected summaries
+            parts = sorted(t + '_summary.csv' for t in tags(alphas))
+            # the stored file is the C37 schema; event_study.summarize has returned 16 more columns since C38 (the
+            # means of the matching file, event_study_matching*.csv), so only the stored columns are appended
+            append_csv(summary_path, pd.concat([pd.read_csv(os.path.join(events_dir, f)) for f in parts]),
+                       stored_columns=True)
+            return
         parts = sorted(f for f in os.listdir(events_dir) if f.endswith('_summary.csv'))
         assert len(parts) == 27, f'expected 27 per-scenario summaries, found {len(parts)}'
         pd.concat([pd.read_csv(os.path.join(events_dir, f)) for f in parts]).to_csv(summary_path, index=False)
         print('merged', len(parts))
         return
     if '--merge-matching' in sys.argv:
-        merge_matching(events_dir)
+        merge_matching(events_dir, alphas)
         return
     scenarios = json.load(open(os.path.join(ROOT, PDIR, 'scenarios.json')))
     if '--alpha0' in sys.argv:  # C42
@@ -160,7 +228,7 @@ def main():
         assert z['logshare'].shape[0] == (300 if quick else s['T']) + 1 and (z['cong'] == -1).all()
         print(tp, f'scenario {s["scenario_id"]}', f'{time.time() - t0:.0f}s', flush=True)
         return
-    chosen = select(scenarios)
+    chosen = select(scenarios, alphas or ALPHAS)
     if '--index' in sys.argv:
         k = int(sys.argv[sys.argv.index('--index') + 1])
         assert 0 <= k < 27, k

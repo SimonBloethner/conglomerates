@@ -83,10 +83,11 @@ def test_comparison_pairs_every_twin():
 
 
 def test_trace_outputs():
-    for name, n in (('status_panel_summary.csv', 27), ('status_panel_decomposition.csv', 27),
-                    ('event_study_summary.csv', 27), ('burstiness_summary.csv', 27)):
+    for name, n in (('status_panel_summary.csv', 54), ('status_panel_decomposition.csv', 54),
+                    ('event_study_summary.csv', 54), ('burstiness_summary.csv', 54)):   # C44: + 27 at 0.5-0.9
         df = pd.read_csv(os.path.join(D, name))
         assert len(df) == n, name
+        assert sorted(df.alpha.unique()) == [0.05, 0.1, 0.3, 0.5, 0.7, 0.9], name
     dec = pd.read_csv(os.path.join(D, 'status_panel_decomposition.csv'))
     assert dec.check_floor_jump_aligned.all() and dec.check_floor_matches_pickle.all()
     assert dec.decomp_residual.abs().max() < 1e-12

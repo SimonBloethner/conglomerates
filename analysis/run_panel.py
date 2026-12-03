@@ -6,6 +6,8 @@ Usage (from the repository root):
     python analysis/run_panel.py <trace_dir> --merge      # merge the 27 per-scenario summaries
 Reads <trace_dir>/<family>_a<alpha>_r<rep>.npz (written by run_traces.py; must contain `jump`),
 writes pilot_c/panel/<tag>_summary.csv and, on --merge, pilot_c/status_panel_summary.csv.
+C44: --alphas 0.5,0.7,0.9 selects those traces (run_traces.select); --merge then appends their 27 rows to the
+summary file (run_traces.append_csv, existing text unchanged).
 """
 import sys, os, json, time
 import numpy as np
@@ -14,17 +16,22 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'analysis'))
-from run_traces import select                      # noqa: E402
+from run_traces import select, pop_alphas, tags, append_csv, ALPHAS  # noqa: E402
 from status_panel import panel_from_trace, summarize  # noqa: E402
 from pilots import pop_pilot                          # noqa: E402
 
 
 def main():
     PDIR = 'pilot_' + pop_pilot()  # C37: --pilot c|d
+    alphas = pop_alphas()  # C44
     trace_dir = sys.argv[1]
     out_dir = os.path.join(ROOT, PDIR, 'panel')
     os.makedirs(out_dir, exist_ok=True)
     summary_path = os.path.join(ROOT, PDIR, 'status_panel_summary.csv')
+    if '--merge' in sys.argv and alphas is not None:  # C44
+        parts = sorted(t + '_summary.csv' for t in tags(alphas))
+        append_csv(summary_path, pd.concat([pd.read_csv(os.path.join(out_dir, f)) for f in parts]))
+        return
     if '--merge' in sys.argv:
         parts = sorted(f for f in os.listdir(out_dir) if f.endswith('_summary.csv'))
         assert len(parts) == 27, f'expected 27 per-scenario summaries, found {len(parts)}'
@@ -32,7 +39,7 @@ def main():
         print('merged', len(parts))
         return
     scenarios = json.load(open(os.path.join(ROOT, PDIR, 'scenarios.json')))
-    chosen = select(scenarios)
+    chosen = select(scenarios, alphas or ALPHAS)
     k = int(sys.argv[sys.argv.index('--index') + 1])
     assert 0 <= k < 27, k
     s = chosen[k]

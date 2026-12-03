@@ -48,8 +48,17 @@ C43 appends one block (ids 2100-2144; the 2,100 above are unchanged):
   copy of the main α = 0.5 power-law scenario of its family and rep (same cell id, seed, parameters) with α set, as
   in the alpha-0.9 block: fills the main block's α grid between 0.5 and 0.9. No loggain, cv or accept twin.
 
+C44 appends one block (ids 2145-2194; the 2,145 above are unchanged):
+- lookback (normal): pilot_design.generate_lookback_block with families ['normal'] and l ∈ {20, 50, 100, 200, 500},
+  α ∈ {0.1, 0.3}, 5 reps, power law, moment rule = 50, block name 'lookback', so that the normal cells match the
+  inherited Laplace and t3 lookback cells one for one. New cell ids 64-68 (one per l, after pilot C's last cell 63),
+  seeds cell_seed(cell_id, rep) as for the other two families. No loggain twin (twin_id None).
+C44 also builds the loggain twins of the alpha-gap and alpha-0.9 scenarios for pilot C (generate_loggain_twins,
+pilot C ids 2145-2204, written by pilot_design.py into pilot_c/scenarios.json); they are not pilot D scenarios.
+
 The 27 traced runs (main, power law, 3 families, α ∈ {0.05, 0.1, 0.3}, reps 0-2) are reruns of pilot D main
-scenarios with trace_path set (analysis/run_traces.py --pilot d), not separate scenarios.
+scenarios with trace_path set (analysis/run_traces.py --pilot d), not separate scenarios. C44 adds 27 more at
+α ∈ {0.5, 0.7, 0.9} (run_traces.py --alphas 0.5,0.7,0.9: blocks main, alpha-gap, alpha-0.9).
 """
 import json
 from pathlib import Path
@@ -69,7 +78,13 @@ TOTAL_C39 = TOTAL_C38 + 3 * len(CV_ALPHAS) * pc.N_REPS
 ACCEPT_ALPHAS = [0.1, 0.3, 0.5]  # C42
 TOTAL_C42 = TOTAL_C39 + 3 * len(ACCEPT_ALPHAS) * pc.N_REPS
 GAP_ALPHAS = [0.6, 0.7, 0.8]     # C43
-TOTAL = TOTAL_C42 + 3 * len(GAP_ALPHAS) * pc.N_REPS
+TOTAL_C43 = TOTAL_C42 + 3 * len(GAP_ALPHAS) * pc.N_REPS
+LOOKBACK_NORMAL = [20, 50, 100, 200, 500]  # C44
+LOOKBACK_ALPHAS = [0.1, 0.3]
+TOTAL = TOTAL_C43 + len(LOOKBACK_NORMAL) * len(LOOKBACK_ALPHAS) * pc.N_REPS
+TOTAL_C = 2145                   # pilot C before C44 (pilot_design.generate_all_scenarios)
+TWIN_BLOCKS = ('alpha-gap', 'alpha-0.9')  # C44: their loggain twins go to pilot C
+TOTAL_C_C44 = TOTAL_C + 3 * (len(GAP_ALPHAS) + 1) * pc.N_REPS
 
 
 def main_power_law_cell(family):
@@ -170,6 +185,49 @@ def generate_alpha_gap(inherited, scenario_id, alphas=GAP_ALPHAS):
     return out, scenario_id
 
 
+def generate_lookback_normal(c_scenarios, scenario_id):
+    """C44: the normal lookback cells, l in LOOKBACK_NORMAL x alpha {0.1, 0.3} x 5 reps, power law, moment rule, as
+    pilot C's Laplace and t3 lookback cells (generate_lookback_block; l = 500 included, one cell per l). Cell ids
+    continue after pilot C's last cell; the scenarios get the pilot D keys exactly as generate_inherited adds them."""
+    cell_id = max(c['cell_id'] for c in c_scenarios) + 1
+    tmp = []
+    pc.generate_lookback_block(tmp, scenario_id, cell_id, families=['normal'], lookbacks=LOOKBACK_NORMAL)
+    assert sorted({s['alpha'] for s in tmp}) == LOOKBACK_ALPHAS and len(tmp) == TOTAL - TOTAL_C43
+    out = []
+    for s in tmp:
+        assert s['block'] == 'lookback' and s['decision_rule'] == 'loggain'
+        s.update({'scenario_id': scenario_id, 'decision_rule': 'moment', 'pilot': 'd',
+                  'twin_id': None, 'source_id': None, 'nu': _nu(s['log_family'])})
+        out.append(s)
+        scenario_id += 1
+    return out, scenario_id
+
+
+def generate_loggain_twins(d_scenarios, scenario_id=TOTAL_C):
+    """C44: pilot C loggain twins of the pilot D alpha-gap (0.6, 0.7, 0.8) and alpha-0.9 scenarios, in the order
+    family x alpha x rep: a copy of the pilot D scenario (same cell, seed, parameters) with decision_rule 'loggain',
+    pilot 'c' and twin_id = the pilot D scenario id, everything else inherited. Pilot C ids from TOTAL_C on."""
+    src = [s for s in d_scenarios if s['block'] in TWIN_BLOCKS]
+    order = {f: i for i, f in enumerate(pc.FAMILIES)}
+    src.sort(key=lambda s: (order[s['log_family']], s['alpha'], s['rep']))
+    out = []
+    for d in src:
+        s = dict(d)
+        s.update({'scenario_id': scenario_id, 'decision_rule': 'loggain', 'pilot': 'c', 'twin_id': d['scenario_id']})
+        out.append(s)
+        scenario_id += 1
+    return out, scenario_id
+
+
+def generate_pilot_c_scenarios():
+    """C44: the contents of pilot_c/scenarios.json: pilot C's 2,145 scenarios and the 60 loggain twins."""
+    c = pc.generate_all_scenarios()
+    assert len(c) == TOTAL_C
+    twins, sid = generate_loggain_twins(generate_all_scenarios())
+    assert sid == TOTAL_C_C44, sid
+    return c + twins
+
+
 def generate_cv(inherited, scenario_id, alphas=CV_ALPHAS, rule='cv'):
     """C39: the main power-law scenario of each family, alpha in CV_ALPHAS and rep, under decision_rule='cv'.
     C42: with alphas=ACCEPT_ALPHAS, rule='accept' the accept block (block name = rule)."""
@@ -200,7 +258,9 @@ def generate_all_scenarios():
     acc, sid = generate_cv(inherited, sid, ACCEPT_ALPHAS, 'accept')
     assert sid == TOTAL_C42, sid
     gap, sid = generate_alpha_gap(inherited, sid)
-    scenarios = inherited + homog + nus + fixed + cv + acc + gap
+    assert sid == TOTAL_C43, sid
+    lbn, sid = generate_lookback_normal(c, sid)
+    scenarios = inherited + homog + nus + fixed + cv + acc + gap + lbn
     assert len(scenarios) == TOTAL, len(scenarios)
     return scenarios
 

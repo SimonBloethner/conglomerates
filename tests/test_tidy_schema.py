@@ -31,7 +31,7 @@ EXPECTED_TIDY_COLUMNS = [
     'pool_ruin_per_period', 'pool_shortfall_per_period', 'pool_wipeout_total',  # C31, C34
 ]
 
-EXPECTED_TOTAL_ROWS = 2145  # C35: cost-level-high block; C36: moment block
+EXPECTED_TOTAL_ROWS = 2205  # C35: cost-level-high block; C36: moment block; C44: 60 loggain twins (alpha 0.6-0.9)
 
 EXPECTED_BLOCK_COUNTS = {
     'main': 540,
@@ -47,6 +47,8 @@ EXPECTED_BLOCK_COUNTS = {
     'cost-level-full': 180,
     'cost-level-high': 90,  # C35
     'moment': 255,  # C36
+    'alpha-gap': 45,  # C44: loggain twins of pilot D's alpha-gap (0.6, 0.7, 0.8)
+    'alpha-0.9': 15,  # C44: loggain twins of pilot D's alpha-0.9
 }
 
 EXPECTED_LOOKBACK_BY_FAMILY = {
