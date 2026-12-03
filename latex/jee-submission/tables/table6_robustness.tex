@@ -1,0 +1,40 @@
+\begin{table}[htbp]
+\centering
+\caption{Robustness: environment and decision parameters}
+\label{tab:robustness}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Block & Variant & $K$ & Pooled & Hill & Floor exits \\
+\midrule
+cost form & linear & 5.2 & 0.91 & 1.18 & 35 \\
+ & quadratic & 5.9 & 0.92 & 1.19 & 36 \\
+ & exponential & 6.1 & 0.88 & 1.21 & 36 \\
+\midrule
+cost level & $\times 0.5$ & 6.0 & 0.92 & 1.20 & 35 \\
+ & $\times 2$ & 4.7 & 0.91 & 1.19 & 35 \\
+ & $\times 5$ & 3.9 & 0.87 & 1.17 & 33 \\
+ & $\times 10$ & 3.3 & 0.79 & 1.15 & 33 \\
+ & $\times 20$ & 2.8 & 0.67 & 1.13 & 33 \\
+\midrule
+window $l$ & 20 & 4.8 & 0.91 & 1.19 & 35 \\
+ & 100 & 5.8 & 0.92 & 1.20 & 37 \\
+ & 200 & 6.1 & 0.93 & 1.21 & 34 \\
+ & 500 & 6.6 & 0.92 & 1.20 & 38 \\
+\midrule
+search $p$ & 0.2 & 6.8 & 0.97 & 1.18 & 62 \\
+ & 1 & 8.0 & 0.98 & 1.18 & 116 \\
+\midrule
+correlation & cross-market 0.3 & 5.3 & 0.91 & 1.21 & 36 \\
+\midrule
+floor $c$ & 0.10 & 5.6 & 0.93 & 1.13 & 32 \\
+ & 0.35 & 4.4 & 0.74 & 1.66 & 60 \\
+\midrule
+economy size $(M, N)$ & (25, 25) & 5.6 & 0.96 & 1.22 & 7 \\
+ & (100, 25) & 6.2 & 0.96 & 1.24 & 23 \\
+ & (25, 100) & 4.7 & 0.88 & 1.16 & 44 \\
+ & (100, 100) & 5.2 & 0.89 & 1.17 & 170 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{0.95\linewidth}\footnotesize At $\alpha = 0.3$, Laplace shocks, power-law cost unless stated, moment rule; medians over five replications. Baseline: $K = 5.4$, pooled 0.91, Hill 1.19, 36 floor exits per period. \end{minipage}
+\end{table}

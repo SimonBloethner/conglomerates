@@ -1,0 +1,329 @@
+%Version 3.1 December 2024
+% Journal of Evolutionary Economics submission using Springer Nature template
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%                                                                 %%
+%% Note: For submission, all \input commands should be replaced    %%
+%% with the actual file contents. This version uses \input for     %%
+%% easier maintenance during revision.                             %%
+%%                                                                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[pdflatex,sn-chicago]{sn-jnl}% Chicago-based Humanities Reference Style (Author-Year)
+
+%%%% Standard Packages
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{listings}
+% Additional packages for this paper
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{makecell}
+%\usepackage{setspace}  % May conflict with sn-jnl class
+
+% PGF/TikZ for figures
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots,fillbetween}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz}
+\usetikzlibrary{patterns,calc}
+
+% Define colors used in figures
+\definecolor{bargreen}{RGB}{76, 175, 80}
+\definecolor{darkbargreen}{RGB}{5, 73, 7}
+\definecolor{cost0}{RGB}{31,119,180}   % linear
+\definecolor{cost1}{RGB}{255,127,14}   % quadratic
+\definecolor{cost2}{RGB}{44,160,44}    % power law
+\definecolor{cost3}{RGB}{214,39,40}    % exponential
+
+\raggedbottom
+
+\begin{document}
+
+\title[Conglomerate Mergers]{Conglomerate Mergers: Effects on Growth and Competition}
+
+%%=============================================================%%
+%% Author information
+%%=============================================================%%
+
+\author*[1,2]{\fnm{Simon} \sur{Bl\"othner}}\email{s.bloethner@austrian-institute.org}
+
+\affil*[1]{\orgname{Austrian Institute of Economics and Social Philosophy}, \orgaddress{\street{Operngasse 6/1}, \city{Wien}, \postcode{1010}, \state{Vienna}, \country{Austria}}}
+
+\affil[2]{\orgdiv{Department of Law, Business Administration and Economics}, \orgname{University of Bayreuth}, \orgaddress{\street{Universit\"atsstra\ss e 30}, \city{Bayreuth}, \postcode{95447}, \state{Bavaria}, \country{Germany}}}
+
+%%==================================%%
+%% Abstract
+%%==================================%%
+
+\abstract{Why do conglomerates form, and what do they do to an industry? We study the question in an agent-based model of industry dynamics with multiplicative grwoth in which firms in unrelated markets may pool part of their returns, must agree to do so on a finite record, and exit when their capital falls to a floor. Pooling raises every member's long-run growth and makes ruin an order of magnitude rarer. Most of the gain is ruin avoided, which comparisons of typical years cannot see---a reason why conglomerates can look discounted until a crisis. Because pooling shifts growth from volatile to calm members, the volatile side refuses mergers between existing conglomerates; conglomerates grow instead by admitting small firms, and stop when a further recruit is worth too little to the incumbents, well short of what the environment would allow. Pooling thins the upper tail of the size distribution within markets and makes ownership more persistent.}
+
+\keywords{Conglomerate merger, Industry dynamics, Growth optimization, Risk, Agent-based modeling}
+
+\pacs[JEL Classification]{C63, D21, D83, G34, L11, L22}
+
+\maketitle
+
+\section{Introduction}
+Conglomerative mergers are important to many fields of economic inquiry, ranging from industrial organization \citep{audretsch1989determinants, goldberg1973effect, goldberg1974conglomerate}, international trade \citep{baltagi2007estimating, ramondo2010role, lind2023trade}, to finance \citep{lewellen1971pure, boguth2022dissecting} and even management studies \citep{amit1988concept, amihud1981risk}. However, unlike horizontal or vertical mergers, whose drivers have been studied thoroughly, those of conglomerative mergers have not received nearly as much attention. Formally, a conglomerate merger is defined as the merging of two businesses that operate in different markets and are not part of the same value chain \citep{scherer1990industrial}. Many of these mergers take place across borders, which is why they are also known as complex foreign direct investment \citep{baltagi2007estimating}. They also play a role in market and product extension mergers \citep{felton1971conglomerate}. However, the determinants of such mergers remain both manifold and elusive. Among those brought forward are economies of scale and increasing market power \citep{mueller1969theory}, taxation \citep{cohen1969conglomerate}, or alignment with management salary risk preferences \citep{amihud1981risk}. One overarching theme, however, is the reduction in risk.
+
+The literature on risk reduction as a driver of conglomerate formation is extensive. \citet{scherer1990industrial} emphasizes a reduction in the standard deviation of profits from combining two firms operating in independent markets. \citet{amihud1981risk} argue that managers pursue conglomerate mergers because their human capital is tied to the firm, making diversification a rational response to employment risk. \citet{mueller1969theory} introduces growth maximization as a reason for conglomeration, where diversification across constituent firms yields an increased rate of growth for the owning entity. These contributions correctly identified risk mitigation as central to understanding conglomerate formation. However, the analytical tools they deploy---variance, standard deviation, and expected-value reasoning---are well suited to additive dynamics but miss a critical feature of firm growth: its multiplicative nature.
+
+Firm growth is empirically multiplicative, a regularity formalized by \citet{gibrat1931} as the Law of Proportionate Effect and confirmed across decades of subsequent work \citep{sutton1997gibrat, stanley1996scaling, bottazzi2006explaining, santarelli2006gibrat}. Under multiplicative dynamics, the relevant performance measure for a firm is the time-average growth rate, sometimes referred to as the geometric mean of periodic growth increments, rather than the expected value (ensemble average) \citep{peters2019ergodicity}. Crucially, under such dynamics, variance does not merely describe the spread of outcomes around the central tendency; it directly reduces the time-average growth rate through a mechanism known as volatility drag \citep{messmore1995variance, spitznagel2021safe}: even when gains and losses are perfectly symmetric, their compound effect is net negative because losses carry disproportionate weight under multiplication. This insight reframes the problem. The intuition of earlier work, stating that conglomeration serves as insurance against adverse outcomes, was substantively correct. What was missing was the conceptual framework appropriate for multiplicative processes, under which risk reduction translates directly into growth rate improvement, not merely into lower distributional spread.
+
+Within this framework, resource sharing across constituent firms of a  conglomerate becomes a positive-sum rather than a zero-sum arrangement. The concavity of the logarithm implies that transferring resources from a better-performing to a worse-performing firm reduces the donor's growth by less than it increases the recipient's, raising the conglomerate's aggregate growth rate. \citet{peters2022ergodicity} establish this result formally for noisy multiplicative growth, building on earlier work in physics on cooperation in random multiplicative environments \citep{yaari2010cooperation} and on the general formulation in operations research by \citet{liebmann2017sharing}.
+
+This is qualitatively different from standard portfolio diversification. When shareholders hold diversified portfolios, they reduce their own exposure to firm-specific risk, but each firm's growth trajectory remains unchanged. Conglomerate formation, by contrast, enables internal resource transfers that directly alter the growth dynamics of constituent firms. We label this mechanism \textit{cooperative diversification}: a cooperative arrangement that increases the time-average growth rate of each constituent firm, rather than merely reducing variance at the portfolio level. This distinction connects naturally to the broader literature on geometric mean maximization in finance, a concept that mainstream portfolio theory accepts in principle but that has not been systematically applied to corporate structure and merger incentives. \citet{mundt2022survival} provide independent empirical evidence that firm-level profitability exhibits the non-ergodic properties on which our mechanism depends, motivating the relevance of the framework to firms specifically. 
+
+Our mechanism complements the corporate-finance rationales for conglomeration. \citet{lewellen1971pure}'s coinsurance is a one-period distributional effect that mainly benefits bondholders, while the model developed herein works through compounding and raises the growth rate of equity independently of leverage. \citet{stein1997internal}'s winner-picking needs an information advantage at headquarters, which we do not require. \citet{hann2013corporate} find that diversified firms enjoy a lower cost of capital through coinsurance, a static, mean-variance counterpart of the temporal effect studied here.
+
+Early findings that diversified firms trade at a discount of 13--15\% relative to focused firms \citep{lang1994tobins, berger1995diversification} have been challenged on endogeneity \citep{campa2002explaining} and on measurement \citep{villalonga2004diversification}, and \citet{kuppuswamy2016does} show the discount reversing during the 2007--2009 financial crisis, when conglomerates kept access to internal capital while focused firms lost it. Our model supplies a reason why such comparisons find a discount even where conglomeration pays, and why it disappears when the insurance pays out. Additionally, our analysis relates to the multi-product firm literature \citep{bernard2010multiple, nocke2014globalization}, which takes the firm's boundary as given and studies its product scope; we model the boundary itself, through mergers of previously independent firms operating in unrelated markets.
+
+A separate question concerns the impact of conglomerate mergers on the competitive landscape. While \citet{waldman1983impact} finds that post-acquisition firms grow at above-industry rates, \citet{goldberg1973effect,goldberg1974conglomerate} do not detect consequences that would increase market concentration. The results in \citet{waldman1983impact} appear to depend on the acquiring company financially supporting the acquired company as a necessary condition for outperformance. There is naturally a limit to the size of a conglomerate, as the cost of coordinating its businesses rises \citep{coase19883}; this article asks what that limit actually is, and finds that it is not primarily cost. The direction of the effect on market concentration is of course relevant to policymakers, though we note that the welfare implications of concentration changes require additional assumptions about pricing and demand that our framework does not incorporate.
+
+We advance the answer to both questions, why conglomerates form and what they do to competition, through theoretical analysis and simulation. The paper makes four contributions. First, we show that the positive-sum nature of resource pooling under multiplicative dynamics, established by \citet{peters2022ergodicity} in the context of general cooperation, constitutes a self-sufficient rationale for conglomerate formation. This extends and reinterprets the risk-reduction arguments of \citet{amihud1981risk}, \citet{lewellen1971pure}, and \citet{mueller1969theory} within a framework appropriate for the empirically established multiplicative nature of firm growth. Second, we distinguish between portfolio diversification and cooperative diversification through pooling: the latter raises the growth rate of each constituent firm, which shareholders diversifying their own portfolios cannot replicate---connecting to but going beyond the internal capital markets literature \citep{stein1997internal, gertner1994internal}. Third, in an agent-based model in which firms must agree to pool on a finite record and can be selected out, we show that more volatile firms tend to refuse pooling and that conglomerates expand by recruiting smaller firms, that most of a member's gain is avoided ruin, so that an evaluation of typical periods undervalues the arrangement, that members of unequal volatility stop short of full pooling, and what pooling does to the size distribution within and across markets. Fourth, what keeps conglomerates small is consent, not cost or the environment: the small firms who would gain most from admission have nothing to offer the incumbents and no way to pay them, and whether that is a shortfall depends on the capital weights of the members. The within-market result contributes to the empirical debate on conglomerate effects initiated by \citet{goldberg1973effect} and \citet{waldman1983impact}. Importantly, the pooling mechanism we characterize is one force among several governing organizational form; selection into conglomeration, coordination costs, agency frictions, operational synergies, market correlations, and broader institutional context all enter the determination of outcomes. Isolating the empirical signature of the pooling channel specifically would require designs that hold these competing forces fixed.
+
+Our model sits in the agent-based tradition of industry evolution \citep{nelson1982schumpeterian, winter2003baseline} and starts from the regularities that tradition has documented: proportional growth, tent-shaped growth-rate distributions and a Zipf tail of firm sizes \citep{stanley1996scaling,bottazzi2006explaining,axtell2001zipf,dosi2017footprint,coad2009growth}. We extend these frameworks by allowing firms to alter the selection pressure they face, by pooling returns, through voluntary contracting, based on a financial analysis of their finite history.
+
+The remainder of the paper is structured as follows. Section \ref{sec:Background} develops the concept of growth-rate optimization under multiplicative dynamics. Section \ref{sec:Model} presents the agent-based model and its assumptions. Section \ref{sec:Results} reports the simulation results, and Section \ref{sec:Discussion} puts these into context before Section \ref{sec:Conclusion} concludes. The appendix gives the order of events within a period, the benchmarks and calibration, the full result tables behind every figure, and the robustness blocks.
+
+\section{Background}
+\label{sec:Background}
+As outlined in the introduction, under multiplicative dynamics the standard critique that resource sharing is zero-sum no longer holds. In a setting of multiplicative dynamics, where the next state $s_{t+1}$ of some variable (cumulated capital in our case) depends on the previous one $s_t$ \citep{gibrat1931,sutton1997gibrat}, the objective is to maximize the time-average growth rate $g$, computed as the log of the geometric average of periodic gross returns $\delta_t \in (0, \infty)$. The geometric average itself is sometimes referred to as the Compound Annual Growth Rate in investment circles.
+
+\begin{gather}
+    g = \log \Big(\prod_{t=1}^{T} \delta_t \Big)^{1/T}
+\end{gather}
+
+The premise of multiplicative firm growth is not merely a modeling convenience but an empirically well-established regularity. The foundational work by \citet{gibrat1931}, formalized as the Law of Proportionate Effect, posits that a firm's expected growth rate is independent of its current size. While strict Gibrat dynamics are sometimes rejected for small firms facing selection pressures, this can be interpreted within the multiplicative framework: firm exit represents a growth increment of $\delta_t \approx 0$, and small firms are more likely to draw such values due to higher variance in their growth process. \citet{stanley1996scaling} document this variance-size relationship, showing that growth rate volatility  $\sigma$ scales with size $S$ as $\sigma \sim S^{-\beta}$ with $\beta \approx 0.15-0.20$, meaning that smaller firms experience more volatile growth and are more exposed to extreme negative realizations. This is reinforced by \citet{lotti2009defending}, who show that initial deviations from proportionate growth converge toward Gibrat dynamics as firms mature and inefficient entrants exit, suggesting multiplicativity is the long-run regularity.
+
+The statistical signatures of multiplicative dynamics are unambiguous. \citet{stanley1996scaling} document that firm growth-rate distributions follow a Laplace (tent-shaped) distribution rather than a Gaussian, a pattern holding across seven orders of magnitude in firm size for U.S. manufacturing firms. \citet{bottazzi2006explaining} confirm this regularity across Italian manufacturing sectors and provide theoretical microfoundations through competitive dynamics. These distributional properties (fat tails and exponential decay) arise naturally from multiplicative processes and cannot be generated by additive models \citep{nair2022fundamentals}. Furthermore, \citet{axtell2001zipf} demonstrates that U.S. firm sizes follow Zipf's Law almost exactly, a power-law distribution that emerges mathematically from multiplicative growth combined with entry and exit, as shown by \citet{gabaix1999zipf}.
+
+The lower the gross return, the greater its weight in the growth rate: while an increment of $\delta_t = 0.8$ already requires the next one to be $\delta_{t + 1} = 1.25$ to compensate it, one of $\delta_t = 0.5$ requires $\delta_{t+1}$ to be $2$. This asymmetry in influence of losses over gains grows exponentially and follows a logarithmic function of the increments' impact on the growth rate as seen in Figure \ref{fig:log}.
+
+Now suppose there are two firms $i$ and $j$ in a conglomerate, and suppose without loss of generality that $i$ did better, $\delta_{it} > \delta_{jt}$. Let a part $\xi$ of the better return be passed from $i$ to $j$, so that $i$ grows by the factor $\delta_{it} - \xi$ and $j$ by $\delta_{jt} + \xi$, with $\xi \leq \tfrac12(\delta_{it} - \delta_{jt})$ so that the order is not reversed. Since the logarithm is concave, $\log \delta_{it} - \log(\delta_{it} - \xi) < \log(\delta_{jt} + \xi) - \log \delta_{jt}$: the reduction in firm $i$'s growth rate is overcompensated by the increase in firm $j$'s, so the sum of the two growth rates rises. Over time each firm is the better one about half the time, and its own growth rate rises. This is a key result, since it is fundamentally different from conventional diversification arguments.
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[scale=0.8]
+        \begin{axis}[
+            domain=1:10, % Domain of the function
+            samples=100, % Number of samples for the function
+            axis lines=middle, % Axis lines through the middle
+            xlabel={$\delta$}, % Label for x-axis
+            ylabel={$g$}, % Label for y-axis
+            xtick=\empty, % Remove x-axis tick marks
+            ytick=\empty, % Remove y-axis tick marks
+            minor tick num=1, % Number of minor ticks
+            enlargelimits={abs=0.5}, % Add some space around the plot
+            every axis plot/.append style={thick}, % Thicker lines for plots
+        ]
+            % Plot the logarithm function
+            \addplot[blue, domain=0.3:10] {ln(x)};
+
+            % Add points and vertical/horizontal lines
+            \addplot[only marks, mark=*] coordinates {(2, 0.693) (4, 1.386) (7, 1.946) (9, 2.197)};
+            \addplot[dashed] coordinates {(2,0) (2, 0.693)};
+            \addplot[dashed] coordinates {(4,0) (4, 1.386)};
+            \addplot[dashed] coordinates {(7,0) (7, 1.946)};
+            \addplot[dashed] coordinates {(9,0) (9, 2.197)};
+
+            % Add labels for the points
+            \node at (axis cs:2, -0.02) [anchor=north] {$\delta_{jt}$};
+            \node at (axis cs:4, -0.02) [anchor=north] {$\delta_{jt} + \xi$};
+            \node at (axis cs:7, -0.02) [anchor=north] {$\delta_{it} - \xi$};
+            \node at (axis cs:9, -0.02) [anchor=north] {$\delta_{it}$};
+
+        \end{axis}
+    \end{tikzpicture}
+
+    \caption{Impact of growth increments on the compound growth rate.}
+    \label{fig:log}
+\end{figure}
+
+One can interpret this as raising the base of state $s_{jt+1}$ on which $j$'s next return acts. Extending this example to a multiplicative process consisting of normally distributed log returns of mean $\mu$ and standard deviation $\sigma$, the time-average growth rate without sharing converges to
+
+\begin{gather}
+    \label{eq:diversification}
+    g = \mu - \frac{\sigma^2}{2}
+\end{gather}
+
+In addition to the mean $\mu$, the fluctuation term $\frac{\sigma^2}{2}$ has an outsized impact on the growth rate, as the impact of negative fluctuations on the log outweighs that of equally-sized positive fluctuations. We can easily demonstrate this since even when gaining and losing at the same rate the overall outcome will be net negative: $(1 - \epsilon_t)(1 + \epsilon_t) = 1 - \epsilon_t^2 < 1$ for any $\epsilon_t > 0$. This dynamic is referred to as \textit{variance drain} \citep{messmore1995variance} or \textit{volatility drag} \citep{spitznagel2021safe}. Reducing the magnitude of fluctuations is the largest lever for increasing the growth rate.
+This connects directly to the pooling result. Following \citet{peters2022ergodicity}, with $K$ firms whose growth increments $\delta_i$ are independently drawn from the same distribution $\mathcal{N}(\mu, \sigma^2)$ and who share their absolute increments equally each period, the time-average growth rate of each firm becomes
+
+\begin{gather}
+    \label{eq:pooling_improvement}
+    g = \mu - \frac{\sigma^2}{2K}
+\end{gather}
+
+As the number of firms $K$ in a conglomerate increases, the drag imposed by fluctuations decreases. In the limit $K \to \infty$ each firm is able to realize the ensemble average $\mu$ at every period. Note that the closed-form result in equation~\ref{eq:pooling_improvement} requires identical $(\mu, \sigma)$ across pool members and equal sharing weights.
+
+The identity is exact for log-normal returns and holds to second order in general: compound growth is the mean log return less half its variance. Half the variance reduction that pooling in a conglomerate delivers is therefore its gain in compound growth, which \citet{booth1992diversification} term the ``diversification return'', and which is widely used in practice \citep{erb2006strategic}. It also follows that a conglomerative arrangement whose value lies in the fluctuations it removes is undervalued by any evaluation that averages over typical periods:
+its benefit lies in those realizations that an ensemble average weights by their probability and a single firm's history weights by their consequence \citep{peters2019ergodicity}.
+
+The same arithmetic is known in population biology, where what selection maximizes in a fluctuating environment is the geometric mean of fitness rather than its arithmetic mean, and variance lowers it by the same second-order term \citep{lewontin1969population, gillespie1974natural}. Pooling between firms is, in that vocabulary, a bet-hedging arrangement: it gives up nothing in mean and buys a reduction in variance.
+
+There are limits to how large a conglomerate can grow, since the cost of coordination rises with scope \citep{coase19883} as the gain of Equation~\ref{eq:pooling_improvement} flattens in $K$. One can think of the arrangement as a hedge, or an insurance against unfavourable increments whose premium is the cost of coordination. Where the trade-off comes to rest, and whether it is the cost that stops growth, is what the model is built to find out.
+
+Cooperative diversification is related to portfolio diversification but qualitatively distinct. A shareholder who holds independent firms grows at the rate of Equation~\ref{eq:diversification}, and each firm's path is unchanged: when $i$ suffers a shock, $i$ contracts whatever $j$ does. Firms that pool grow at the rate of Equation~\ref{eq:pooling_improvement}, larger for every $K > 1$, because internal transfers move capital from better-performing to worse-performing members and so alter each member's own path. As Figure~\ref{fig:log} shows, they do so even when both members gain, since what is moved is the base on which the next return acts. We define cooperative diversification as an arrangement that raises the time-average growth rate of each constituent firm. This is not risk-sharing from the perspective of a portfolio holder, but an alteration of the underlying growth dynamics of the constituent firms.
+
+\section{Model}
+\label{sec:Model}
+\subsection{Growth Process}\label{sec:growth}
+We employ an agent-based model to study conglomerate formation and its competitive effects.\footnote{All code, calibrated parameter values, and instructions for reproducing the simulations and figures are available in the replication package at \url{https://github.com/SimonBloethner/conglomerates}.} The choice reflects four features of the problem. Firms are heterogeneous in size, history and membership, and the differences drive the decisions. Decisions are interdependent: whether $i$ joins $j$ depends on $j$'s conglomerate, which depends on every earlier decision, so history matters for structure. The number of feasible configurations grows combinatorially with firms and markets. And the gain from any merger depends on the capital weights of the members, so the scope that maximizes members' growth is configuration-specific and cannot be written down before the process has run; it can be written down only for members of equal size, which is the reference the results are reported against. In such settings simulation is the way to see how firm-level incentives aggregate into market structure \citep{axtell2025agent}.
+
+Firm $i$ belongs to one market $m(i)$ and has size $s_{it}$, its accumulated capital at time $t$. All firms start at size one and unaffiliated. The $M$ markets are the economy's industries, and a conglomerate is a set of firms in distinct markets, so that by construction it is neither a horizontal nor a vertical combination.
+
+Each period every firm draws a log growth shock
+
+\begin{gather}
+    x_{it} = g + \sigma_m \varepsilon_{it}, \qquad \varepsilon_{it} \overset{\text{iid}}{\sim} F,
+\end{gather}
+
+where $F$ belong to one of three families with the same interquartile range: normal, Laplace, and Student-t with three degrees of freedom. While the Laplace family is the empirical regularity for firm growth rates \citep{stanley1996scaling,bottazzi2006explaining}, the normal and t$_3$ families bracket it with thinner and heavier tails. Each family enters as a location-scale family, $\varepsilon$ its standard member and $\sigma_m$ the scale, set so that the interquartile range of $x_{it}$ equals the market's volatility parameter $q_m$. Holding the interquartile range fixed means that the three families agree on the body of the distribution and differ only in the tails. Market volatilities $q_m$ are drawn once per economy and rescaled linearly onto $[0.10, 0.30]$, so markets differ in volatility and in nothing else.\footnote{
+The interquartile range of $\varepsilon$ is $2F^{-1}(0.75)$ by symmetry, so $\sigma_m = q_m/(2F^{-1}(0.75))$: $q_m/1.349$ for the normal, $q_m/1.386$ for the Laplace and $q_m/1.530$ for t$_3$. $\sigma_m$ is a standard deviation only in the normal case. At $q_m = 0.2$ the standard deviations of $x_{it}$ are $0.148$, $0.204$ and $0.226$.} The range is a slice of that span, not the whole of it, which runs over seven orders of magnitude. Shocks are not truncated and in the baseline are independent across firms and markets. We add a robustness check with cross-market correlation of $0.3$, imposed through a Gaussian copula so that the marginals are unchanged.
+
+By construction $\mathbb{E}[x_{it}] = g$, such that every firm in every market has the same time-average growth rate, and we set $g = 0.055$. The ensemble-average rate of market $m$ is $\mu_m = \log \mathbb{E}[e^{x}] = g + \log \mathbb{E}[e^{\sigma_m \varepsilon}]$, which equals $g + \sigma_m^2/2$ for normal shocks and $g - \log(1 - \sigma_m^2)$ for Laplace shocks. Note that for t$_3$ shocks the ensemble average does not exist, while the time average $g$ is unaffected. The gap $\mu_m - g$ is the volatility premium of market $m$, the growth that an ensemble of trajectories realizes and a single trajectory does not.
+
+We measure each firm against its own market. Let $w_{it}$ be firm $i$'s share of market capital at the start of period $t$ and
+
+
+$$G_{mt} = \sum_{i \in m} w_{it}\, e^{x_{it}}$$
+
+the market's realized capital-weighted growth factor. A firm's relative log return is
+
+$$\tilde r_{it} = x_{it} - \log G_{m(i)t},$$
+
+and an unaffiliated firm grows as $s_{it+1} = s_{it} e^{\tilde{r}}$. Since $\sum_i w_{it} e^{\tilde{r}_{it}} = 1$ by construction, the total capital of a market of unaffiliated firms is constant and sizes are market shares up to the factor $N$. We normalize every market to mean size one. The common drift $g$ cancels exactly in the relative return, which is why its level cannot affect shares or any decision based on them: the three families and the volatility range are the only features of the shock process that matter.
+
+Two properties of relative returns drive what follows. First, by Jensen's inequality applied to $\sum_i w_{it} e^{\tilde{r}_{it}} = 1$, the capital-weighted mean of $\tilde{r}$ is non-positive in every market and period, and to second order
+
+$$\mathbb{E}[\tilde r_{it}] \approx -\tfrac{1}{2}\sigma_m^2 \bigl(1 - \mathrm{HHI}_{mt}\bigr),$$
+
+with $\mathrm{HHI}_{mt} = \sum_i w_{it}^2$. A single trajectory loses share to its market at a rate that is the market's volatility premium scaled by one minus the concentration index. This can be interpreted as the share version of the volatility drag of Section~\ref{sec:Background}. Second, relative returns within a market are correlated through $G_{mt}$: a large draw for one firm lowers the relative return of every other firm in the market. This is a cross-sectional factor, not a common shock, and it survives into the results as the clustering of floor hits within market-periods.
+
+A firm whose size falls below a fraction $c$ of its market's mean size is lifted to that level, the mean being taken after the lift, since minimum viable scale is relative to the market as it stands once entry has happened.\footnote{Lifting a firm raises the mean and hence the floor, so the level is the fixed point of $c \times$ mean, found by iterating within the period.} We count each such event as a floor hit. A firm at the floor is a going concern recapitalized at minimum viable scale, and the floor-hit count is the model's entry rate, while its recorded history of returns stays with it. The floor is the reflecting barrier of \citet{levy1996power}: a multiplicative process reflected at a fraction $c$ of the mean has a stationary Pareto tail with exponent $1/(1 - c)$ \citep{gabaix1999zipf}, and we calibrate $c$ so that the unaffiliated economy reproduces the empirical firm-size tail. Limited liability holds for everyone: no firm can lose more than its capital.
+
+This yields capital share distributions rather than revenue-based market shares. The choice has a theoretical and an empirical warrant. When firms choose capacity before they compete on price, capacity is the strategically relevant variable and sales the outcome \citep{kreps1983quantity}; accumulated capital is the credible commitment that shapes post-entry competition \citep{dixit1980role} and sets the lower bound on concentration in sunk-cost industries \citep{sutton1991sunk}. We add that capital is what makes future production, and hence the ability to serve customers, possible, so a firm's share of a market's capital measures its claim on that market's future rather than its sales in the period just past. Asset-based concentration measures are standard practice where capacity is what matters: total assets ranks beside sales among the most common firm-size proxies \citep{dang2018measuring}, the two move together over a century of US data \citep{kwon2024100}, and regulators measure banking concentration by deposits or assets and electricity-market concentration by generation capacity \citep{roach2002measuring}. In international trade, UNCTAD ranks multinational enterprises by foreign assets, and gravity models routinely use FDI stocks as measures of market presence \citep{ramondo2013trade}.
+
+\subsection{Conglomerates\label{sec:conglomerates}}
+
+A conglomerate $C$ is a set of $K$ firms, at most one per market, that pool a fraction $\alpha \in [0, 1]$ of their gross returns. Let $S_{ct}$ be the conglomerate's capital and $\omega_{it} = s_{it} / S_{ct}$ member $i$'s weight within it. Each member contributes $\alpha$ of its gross relative return in capital units to a pool. Afterwards the pool is charged a coordination cost $\Phi(K) S_{ct}$ and the remainder is distributed in proportion to size. A member's realized gross growth factor is therefore
+
+$$\delta_{it} = (1-\alpha)\, e^{\tilde r_{it}} + \alpha \sum_{j \in C} \omega_{jt}\, e^{\tilde r_{jt}} - \Phi(K), \qquad s_{i,t+1} = s_{it}\,\delta_{it}.$$
+
+Pooling operates on gross factors: a member keeps $(1 - \alpha)$ of its own factor and receives $\alpha$ of the conglomerate's capital-weighted factor. With $\alpha = 0$ the expression reduces to standalone growth minus the coordination cost, so at $\alpha = 0$ no conglomerate can pass the consent test of Section~\ref{sec:decision}, and the baseline is an economy of unaffiliated firms facing the same opportunity process as every other scenario. With $\alpha = 1$ all members grow at the conglomerate's rate. Within a period pooling is a pure redistribution among members. However, across periods it changes each member's growth path, which is the sense in which it differs from diversification by the firms' owners.
+
+Section~\ref{sec:Background} gives a firm's time-average growth to second order as its mean log return less half its variance. Pooling leaves the mean where it was, since every member has the same drift $g$, and changes the variance, so the gain in time-average growth of member $i$ from a conglomerate $C$ operating at rate $\alpha$ is, to the same order,
+
+\begin{align*}
+\Delta_i(C,\alpha) &= \tfrac12\Big[(1-\alpha)\,V(\epsilon_i) + \alpha\sum_{j\in C}\omega_j\,V(\epsilon_j) - V(y_i)\Big] - \Phi(K), \\
+y_i &= (1-\alpha)\,\epsilon_i + \alpha\sum_{j\in C}\omega_j\,\epsilon_j ,
+\end{align*}
+
+where $\varepsilon_i$ is the fluctuation of $i$'s relative return around its mean, $V(\cdot)$ a variance and $y_i$ the fluctuation $i$ carries as a member. The three terms in the bracket are the variance the firm gives up, the variance of the partners it takes on, and the variance of the pooled return it ends up with. For members of equal volatility the first two collapse to $V(\varepsilon_i)$ and the gain is half the variance reduction. The second term is where the terms of the contract bite when volatilities differ: rearranging, $\Delta_i$ contains the transfer $\tfrac12 \alpha [\sum_j \omega_j V(\varepsilon_j) - V(\varepsilon_i)]$, which is negative for a member whose variance is above the conglomerate's capital-weighted average and positive for one below it. Pooling gross factors moves arithmetic growth from volatile members to calm ones, so a volatile member pays for its calmer partners' protection as well as its own and since $\alpha$ is one rate for the whole conglomerate and there are no side payments, it is the volatile side that can refuse. For $K$ members of equal volatility $\sigma^2$ with independent shocks and equal weights the expression reduces to
+
+$$\Delta(K,\alpha) \;=\; \tfrac12\,\alpha(2-\alpha)\,\sigma^2\Big(1-\frac1K\Big) \;-\; \Phi(K),$$
+
+which at $\alpha = 1$ is $\sigma^2/2 \cdot (1 - 1/K)$, the gain from pooling implied by Equations~\ref{eq:diversification} and~\ref{eq:pooling_improvement}. The gross gain rises in $\alpha$ throughout $[0, 1]$, so a symmetric conglomerate pools fully; an interior sharing rate can arise only where unequal members must agree, which is what the unanimity rule of Section~\ref{sec:decision} ensures. The marginal gain of the $K$-th member is
+
+$$\Delta(K,\alpha)-\Delta(K-1,\alpha) \;=\; \tfrac12\,\alpha(2-\alpha)\,\sigma^2\Big[\frac{1}{K-1}-\frac{1}{K}\Big] \;-\; \big[\Phi(K)-\Phi(K-1)\big],$$
+
+which falls as $1/K^2$ while the marginal cost rises. With unequal weights the entrant's size matters as much as its count. An entrant of weight $\omega$ into a conglomerate of $K - 1$ equal incumbents lowers each incumbent's pooled variance by an amount that vanishes with $\omega$, $\alpha \sigma^2 \omega / (K - 1)$ to first order, so a recruit that arrives at the floor brings the incumbents a small fraction of the equal-weight figure.
+
+The cost $\Phi(K)$ is a uniform growth drag: every member's capital is charged the same rate, so the cost falls on members in proportion to size. We use four functional forms,
+
+$$\Phi(K) \in \bigl\{\, b_0 K^{b_1},\quad b_0 + b_1 K,\quad b_0 + b_1 K + b_2 K^2,\quad b_0 e^{b_1 K} \,\bigr\},$$
+
+power law, linear, quadratic and exponential, with parameters set so that all four charge $\Phi(40) = 0.0017$ per period. The literature on management diseconomies gives a theoretical case for costs that rise with scope \citep{coase19883,williamson1967hierarchical} but little guidance on their shape \citep{canback2006diseconomies}. The four chosen forms span initially concave, linear, convex and strongly convex schedules at a common level. The power-law form is the main case. The other three are reported in the appendix, where the finding is that the shape does not matter for scope once the level is held fixed. We abstract from fixed costs and returns to scale, which create merger incentives that are already well understood, so that pooling is the only reason to merge.
+
+Under an alternative equal sharing rule, run as a robustness block, the net pool is split into $K$ equal amounts rather than in proportion to size; a small member can then be assigned a loss larger than its capital, which limited liability caps at its capital, the shortfall falling on the other members in proportion to theirs.
+
+\subsection{Merging and Splitting\label{sec:decision}}
+
+Firms form, join and leave conglomerates on a single criterion, applied to every proposal and to every membership: a firm agrees to an arrangement only if its own time-average growth, estimated from the recent past, would be higher under that arrangement than under its current one. Firms are forward-looking in the only way the model allows: they extrapolate, in the manner of \citet{simon1955behavioral}, that the future will behave like the past they have observed, and estimate the value of pooling from realized history, as merger due diligence does. In this economy the extrapolation is roughly right, since shocks are stationary.
+
+Each period every firm independently initiates a proposal with probability $p$. An initiator draws a target market uniformly among the markets its conglomerate does not yet occupy (all markets but its own, if unaffiliated), and a target firm uniformly within that market. If the target belongs to a conglomerate, the two conglomerates merge as wholes. A proposal is feasible only if the merged set still has at most one firm per market. Feasibility is a constraint, not a decision. The search is uniform and $p$ is not calibrated to anything, which is why we vary it from 0.05 to 1.
+
+Let $\hat{C}$ be the prospective merged set with $\hat{K}$ members and cost $\Phi(\hat{K})$, and let $l$ be the length of the window of past periods that firms consult. For each firm $i$ in $\hat{C}$ and each period $\tau$ in the window $\{t - l, \ldots, t - 1\}$, define the firm's demeaned relative return
+
+$$\epsilon_{i\tau} = \tilde r_{i\tau} - \bar{\tilde r}_i + g, \qquad \bar{\tilde r}_i = \tfrac{1}{l}\textstyle\sum_{\tau} \tilde r_{i\tau},$$
+
+and the fluctuation it would have carried in period $\tau$ as a member of $\hat{C}$,
+
+$$y_{i\tau} = (1-\alpha)\,\epsilon_{i\tau} + \alpha \sum_{j \in \hat C} \omega_{j\tau}\,\epsilon_{j\tau},$$
+
+with the weights $\omega_{j\tau}$ taken from the members' sizes in period $\tau$. The firm's estimate of its gain is the $\Delta_{i}$ computed on the window, with sample variances $\hat{V}$ in place of $V$ and the prospective size $\hat{K}$ in place of $K$:
+
+$$\tilde\Delta_i(\hat C, \alpha) = \tfrac12 \Bigl[ (1-\alpha)\,\hat V(\epsilon_i) + \alpha\, \frac{1}{l} \sum_{\tau} \sum_{j \in \hat C} \omega_{j\tau}\,\epsilon_{j\tau}^2 - \hat V(y_i) \Bigr] - \Phi(\hat K),$$
+
+with the partners' term weighted period by period as $y_{i\tau}$ is, so that a partner's fluctuations count by the size it had when they occurred.
+
+This is the replayed log growth of the window expanded to second order in the fluctuations; the exact replay is the bounded variant described below, and the two coincide as $l$ grows. \footnote{for symmetric shocks the first omitted term is of fourth order. On the traced runs the omitted terms are a median $1-2$\% of the gain, within $\pm 5$ \%of it in nine windows out of ten under normal shocks and $\pm 8$\% under Laplace, and within $-19$\% to $+35$\% under t$_3$, where rare windows with an extreme draw carry the error (appendix).} The rate $\alpha$ is the rate at which the merged conglomerate would operate: the common rate in the main design, and in the endogenous block the rate of the larger of the two conglomerates, or the starting rate when two unaffiliated firms meet. A proposal is accepted if and only if
+
+$$\tilde\Delta_i(\hat C, \alpha) > \max\bigl\{0,\ \tilde\Delta_i(C_i, \alpha)\bigr\} \quad \text{for every } i \in \hat C,$$
+
+where $C_i$ is firm $i$'s current conglomerate and $\tilde{\Delta}_i(C_i, \alpha) = 0$ for an unaffiliated firm. Every firm on both sides holds a veto, two-firm mergers are tested like any other, and a merger that raises the conglomerate's total pool while lowering some member's growth fails.
+
+In words, each firm compares the volatility it bears on its own with the volatility it would bear inside the conglomerate, over the same $l$ periods and the same shocks, and consents if the reduction, net of the coordination cost, is worth more than its present arrangement. The statistic is the firm's own: $\varepsilon_{i\tau}$ is built from $\tilde{r}_{i\tau}$, which every firm observes whatever its affiliation, because pooling is an accounting layer on top of the shocks, and the same construction with the current conglomerate in place of $\hat{C}$ gives $\tilde{\Delta}_i(C_i, \alpha)$. Three things are assumed of the firm: it observes $l$ periods of its own and its prospective partners' relative returns and the cost schedule; it knows that compound growth is mean less half variance; and it takes the window as representative of what is to come. This is what an analyst valuing a diversification arrangement does: volatilities and covariances are estimated from a lookback window of returns, the variance of the combined position is computed from them, and the gain in compound growth is read off as half the variance reduction, the ``diversification return'' of \citet{booth1992diversification}, which practitioners used before theorists \citep{erb2006strategic}. The firm does not know the shock distribution and holds no view of the future other than the past. The demeaning is deliberate: over $l$ periods a partner's realized mean is a noisy estimate of a drift that is the same for everyone, so comparing levels would have firms accept partners with a lucky window and reject partners with an unlucky one; firms judge pooling on fluctuations around each firm's own window mean, recentred at the common rate $g$. The rule does not presume that pooling pays: whether $\tilde{\Delta}$ is positive for every member of a prospective conglomerate depends on their volatilities, their sizes, the cost and the window. Two control rules are run beside it and reported in the appendix: a bounded variant that estimates the same gain by replaying the window and taking the sample mean of the log difference between pooled and standalone growth, which at $l = 50$ is noisier by an order of magnitude and biased low by a fifth to a third of the gain, since the replay's first-order term is negative in most finite demeaned windows; and an exact replay with that first-order term removed, which reproduces the moment rule to within a tenth of a member. Nothing below depends on the second-order approximation; the moment rule is the base case because it is the estimate practitioners make.
+
+A member whose tenure in its conglomerate exceeds $l$ periods applies the same test every period and leaves if $\tilde{\Delta}_i(C_i, \alpha) < 0$. The lock-in of $l$ periods applies to every new member and, when two conglomerates merge, to every member of the merged conglomerate. A conglomerate that falls to one member dissolves. The second route out of a conglomerate is the floor: a member lifted to the floor leaves its conglomerate in that period. The two exits differ in kind. A voluntary exit is a judgement that pooling did not pay. A floor exit is the loss of a configuration, whose capital is gone whether pooling delayed the loss or not.
+
+In the main design $\alpha$ is a parameter common to all conglomerates. In the endogenous-$\alpha$ block each conglomerate carries its own rate $\alpha_C$ and renegotiates it every period on the grid $\{0, 0.05, \ldots, 1\}$ by the same demeaned criterion as the membership test: it moves to a new rate only if every member would have gained from it over the window, and among such rates takes the one that raises the least-gaining member's growth the most, unanimity first and maximin second. New conglomerates start at $\alpha_C = 0.1,$ a merged conglomerate takes the rate of the larger one, and every consent and exit test evaluates a conglomerate at the rate it operates at. The order of events within a period is given in the appendix (Algorithm 1).
+
+\subsection{Calibration and Design\label{sec:calibration}}
+
+Table~\ref{tab:parameters} lists every parameter of the main block. The economy has $M = N = 50$ and runs for $T = 11,000$ periods, of which the first $8,000$, the relaxation from the artificial initial state of equal unaffiliated firms, are discarded; a rerun of four headline cells to $16,000$ periods shows no drift in any statistic over the retained window (appendix).
+
+The floor coefficient is calibrated to the empirical firm-size tail. \citet{axtell2001zipf} reports a Pareto exponent of $1.06$ for US firms. At $\alpha = 0$ the economy is a floored multiplicative process whose tail exponent is $1/(1 - c)$ asymptotically, but at $N = 50$ the finite-sample Hill estimate \citep{hill1975simple} on the top decile of shares differs from that value, so we calibrate $c$ by simulation: $c^* = 0.127$ is the value at which the median Hill exponent of the unaffiliated Laplace economy equals $1.06$ (Appendix~\ref{app:floor}, which also gives the recalibration for other $N$). The three families reproduce the target at $c^*$ to within $0.06$, the same floor giving a slightly heavier tail the heavier the shocks, and a block with $c \in \{0.10, 0.35\}$ shows that $c$ alone sets the tail.
+
+The time-average rate is set to $g = 0.055$. Its level is immaterial: as shown in Section~\ref{sec:conglomerates} it cancels from every share, and it enters the decision rule only as the recentring constant, where its level has a second-order effect. The window is $l = 50$ periods in the main block and varied from $20$ to $500$ in a block of its own. The search probability is $p = 0.05$ and is varied to $0.2$ and $1$.
+
+\input{tables/table1_parameters.tex}
+
+
+The simulation design is a main block plus thirteen one-factor blocks, each holding every parameter at its main-block value except the one it varies. Within a cell the five replications use five seeds, the same at every value of $\alpha$, so that comparisons across $\alpha$ are made under common random numbers \citep{glasserman1992some}. Every moment-rule cell outside the $\nu$ block and the $\alpha$ cells beyond the grid is also run under the loggain rule with the same seeds, so that the two rules can be compared pair by pair: 1,995 runs under the moment rule, 1,905 under loggain and 90 under the two rule controls. Appendix~\ref{app:design} lists the blocks.
+
+The state is recorded every $100$ periods, giving $30$ post-burn-in snapshots per run, from which the tail exponent, the Herfindahl indices and conglomerate capital are computed; mergers, exits and floor hits are counted in every period. Scope $K$ is the number of members of a conglomerate, averaged over all active conglomerates and snapshots; the pooled capital share is the fraction of economy capital held by members; the tail exponent is the Hill estimator on the top decile of all $MN$ within-market shares; concentration within markets is the Herfindahl index of shares, and concentration across the economy the capital share of the largest ten per cent of conglomerates, where a conglomerate counts as one conglomerate; floor hits are counted per firm-period of each affiliation status. Unless stated otherwise we report the median across the five replications of each run's post-burn-in statistic. Sampling error across replications is small relative to the differences we interpret; the uncertainty that matters is structural, which is why the design varies structure rather than adding replications.
+
+\input{section4.tex}
+
+\input{section5.tex}
+
+\input{section6.tex}
+
+\backmatter
+
+\bmhead{Acknowledgements}
+
+Calculations were performed using the festus-cluster of the Bayreuth Centre for High Performance Computing (\url{https://www.bzhpc.uni-bayreuth.de}), funded by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) -- 523317330.
+
+\section*{Declarations}
+
+\begin{itemize}
+\item \textbf{Funding:} Not applicable.
+\item \textbf{Conflict of interest:} The author declares no conflicts of interest.
+\item \textbf{Data availability:} The simulation code, the design files, the per-run summaries of every block and every derived file behind a table or figure are at \url{https://github.com/SimonBloethner/conglomerates}; the version this paper reports is the tag \texttt{jee-submission}, archived at Zenodo (DOI to be inserted). Every table and figure regenerates from the repository with \texttt{analysis/paper\_tables.py}, \texttt{analysis/paper\_figures.py} and \texttt{analysis/appendix\_tables.py}. The per-run result pickles and the firm-level traces of the 27 traced runs, from which the summaries were computed, exceed the repository's size limit and are kept on the Festus cluster; they are available from the author on request.
+\item \textbf{Code availability:} See Data availability.
+\end{itemize}
+
+\bmhead{Use of AI tools}
+
+Large language models were used beyond copy editing in two ways, and the author is accountable for the result. Coding agents implemented the simulation kernel, the design files and the analysis scripts to the author's specification, under test suites and identity checks described in Appendix~\ref{app:identity}; every rule in the model and every parameter was set by the author, and the results were checked against the stored run files by the author. A language model also assisted in drafting and revising the text of the appendix from the author's notes and the run files; the author revised and takes responsibility for every statement in the paper.
+
+\input{appendix.tex}
+
+\bibliography{references}
+
+\end{document}
