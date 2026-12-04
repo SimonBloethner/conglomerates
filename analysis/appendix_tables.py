@@ -4,6 +4,7 @@ Usage: python analysis/appendix_tables.py [--out latex/tables/appendix] [--md ap
 Every number is read from the files; nothing is typed in.
 """
 import argparse
+import re
 import os
 
 import numpy as np
@@ -13,6 +14,18 @@ FAM = ["normal", "laplace", "t3"]
 FAMTX = {"normal": "normal", "laplace": "Laplace", "t3": "t₃"}
 FAMTEX = {"normal": "normal", "laplace": "Laplace", "t3": "$t_3$"}
 
+
+
+def tex_num(c):
+    """Typeset negative numbers with a minus sign and d.de-dd as d.d x 10^{-d}; leave anything else alone."""
+    c = str(c)
+    if c.startswith("$") or "\\" in c:
+        return c
+    m = re.fullmatch(r"(-?)(\d+(?:\.\d+)?)e([+-]\d+)", c)
+    if m:
+        sgn = "-" if m.group(1) else ""
+        return f"${sgn}{m.group(2)} \\times 10^{{{int(m.group(3))}}}$"
+    return re.sub(r"(?<![\w.-])-(?!-)(?=\d)", "$-$", c)
 
 def med(df, by, cols):
     return df.groupby(by)[cols].median()
@@ -68,7 +81,7 @@ class Out:
                f"\\begin{{tabular}}{{{colspec or 'l' + 'r' * (len(header) - 1)}}}", "\\toprule",
                " & ".join(hdr) + " \\\\", "\\midrule"]
         for r in rows:
-            tex.append(" & ".join(self.tex_str(c) for c in r) + " \\\\")
+            tex.append(" & ".join(tex_num(self.tex_str(c)) for c in r) + " \\\\")
         tex += ["\\bottomrule", "\\end{tabular}"]
         if note:
             tex.append(f"\\par\\smallskip\\begin{{minipage}}{{0.95\\linewidth}}\\footnotesize {self.tex_str(note)}\\end{{minipage}}")
@@ -266,6 +279,7 @@ def main():
 
     # A15 burstiness
     bs = pd.read_csv(P("burstiness_summary.csv")).groupby(["family", "alpha"]).mean(numeric_only=True)
+    bs = bs.reindex([(fm, al) for fm in FAM for al in sorted(bs.index.get_level_values("alpha").unique())]).dropna(how="all")  # normal, Laplace, t3 like every other table
     o.section("A15. Clustering of floor hits", "Index of dispersion of floor hits per market-period against the binomial reference; share of market-periods with three or more hits; worst market-period in a run. Means over three traced replications.")
     rows = [[FAMTX[fm] if al == 0.05 else "", f"{al:g}", f(r.hits_per_market_period), f"{r.D_median:.2f} [{r.D_p25:.2f}, {r.D_p75:.2f}]", f(r.D_binomial), f(r.share_periods_3plus), f(r.share_periods_3plus_binom), f"{r.max_hits_one_period:.0f}"] for (fm, al), r in bs.iterrows()]
     o.table("a15_burstiness", ["Family", "α", "Hits /\nmarket-period", "D median\n[IQR]", "D\nbinomial", "share\n≥ 3 hits", "binomial", "max hits in\none period"], rows, "Table A15 — Burstiness")

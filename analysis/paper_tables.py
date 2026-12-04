@@ -11,6 +11,7 @@ Every number is computed from the CSVs / scenarios.json; nothing is typed in. Ca
 Section 4 doc's captions and can be edited in the tex that \\input{}s these files.
 """
 import argparse
+import re
 import json
 import os
 
@@ -20,6 +21,18 @@ import pandas as pd
 FAM = ["normal", "laplace", "t3"]
 FAMTEX = {"normal": "normal", "laplace": "Laplace", "t3": "$t_3$"}
 
+
+
+def tex_num(c):
+    """Typeset negative numbers with a minus sign and d.de-dd as d.d x 10^{-d}; leave anything else alone."""
+    c = str(c)
+    if c.startswith("$") or "\\" in c:
+        return c
+    m = re.fullmatch(r"(-?)(\d+(?:\.\d+)?)e([+-]\d+)", c)
+    if m:
+        sgn = "-" if m.group(1) else ""
+        return f"${sgn}{m.group(2)} \\times 10^{{{int(m.group(3))}}}$"
+    return re.sub(r"(?<![\w.-])-(?!-)(?=\d)", "$-$", c)
 
 def f(x, nd=1):
     if x is None or (isinstance(x, float) and np.isnan(x)):
@@ -47,7 +60,7 @@ def table(rows, header, caption, label, colspec=None, note=None, small=True, wid
         else:
             if isinstance(r, list) and len(r) == 1 and str(r[0]).startswith("\\multicolumn"):
                 lines.append("\\addlinespace[3pt]")
-            lines.append(" & ".join(str(c) for c in r) + " \\\\")
+            lines.append(" & ".join(tex_num(c) for c in r) + " \\\\")
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")
     if wide in ("resize", "sideways-resize"):
