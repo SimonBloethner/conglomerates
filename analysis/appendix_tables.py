@@ -44,6 +44,7 @@ class Out:
     # LaTeX rendering (14 Nov): Unicode in headers, cells and notes is mapped to LaTeX; the "Table An --" prefix of the
     # Markdown caption is dropped because the appendix numbers its tables itself; headers may carry "\n" for a line
     # break (makecell); tables in WIDE are set as sidewaystable rather than shrunk.
+    TIGHT = {"a9_nu"}  # upright but set in footnotesize with narrow columns
     WIDE = {"a3_burnin", "a6_recruit_size", "a6b_unit_unit", "a12_equal_split", "a14_event_study",
             "a16_growth_status", "a17_rank_mobility", "a17b_rank_mobility_status", "a13_endogenous", "a15_burstiness", "a5_acceptance_by_K", "a7c_cv_behaviour", "a19_accept"}
     UNI = [("σ̂²/σ²", "$\\hat\\sigma^2/\\sigma^2$"), ("Δ̂ᶜᵛ", "$\\hat\\Delta^{cv}$"), ("Δ̃", "$\\tilde\\Delta$"), ("Δ̂", "$\\hat\\Delta$"),
@@ -77,7 +78,7 @@ class Out:
         for h in header:
             h = self.tex_str(h)
             hdr.append("\\makecell[b]{" + h.replace("\n", "\\\\{}") + "}" if "\n" in h else h)
-        tex = [f"\\begin{{{env}}}[htbp]", "\\centering", f"\\caption{{{self.tex_str(cap)}}}", f"\\label{{tab:{name}}}", "\\small",
+        tex = [f"\\begin{{{env}}}[htbp]", "\\centering", f"\\caption{{{self.tex_str(cap)}}}", f"\\label{{tab:{name}}}", "\\footnotesize\\setlength{\\tabcolsep}{3pt}" if name in self.TIGHT else "\\small",
                f"\\begin{{tabular}}{{{colspec or 'l' + 'r' * (len(header) - 1)}}}", "\\toprule",
                " & ".join(hdr) + " \\\\", "\\midrule"]
         for r in rows:

@@ -158,7 +158,7 @@ def table2(sc, out):
             "$\\nu$ block is also run under the loggain rule with the same seeds (1,955 runs, not in the table).")
     open(os.path.join(out, "table2_design.tex"), "w").write(
         table(rows, ["Block", "What varies", "Families", "$\\alpha$", "Runs"], "Simulation design", "tab:design",
-              colspec="lp{0.36\\linewidth}p{0.12\\linewidth}p{0.17\\linewidth}r", note=note))
+              colspec="lp{0.34\\linewidth}p{0.11\\linewidth}p{0.15\\linewidth}r", note=note))
 
 
 # ---------------------------------------------------------------- Table 3
