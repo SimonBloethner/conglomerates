@@ -133,7 +133,7 @@ def main():
             pr = np.array(per_rep)
             ci = 1.96 * pr[:, 2].std(ddof=1) / np.sqrt(len(pr)) if len(pr) > 1 else float("nan")
             rows.append([FAMTX.get(fm, fm), f"{al:g}", lab, f"{pr[:, 0].mean():.4f}", f"{pr[:, 1].mean():.4f}", f"{pr[:, 2].mean():+.2f}%", f"±{ci:.2f}"])
-    o.table("a3_burnin", ["Family", "α", "Series", "Pilot\nwindow", "Periods\n11,000–16,000", "Difference,\n% of pilot mean", "95% CI,\n± % points"], rows, "Table A3 — Burn-in check: later window against the pilot window", note="Means over replications of each run's window means; difference in per cent of the pilot-window mean; CI across the five seeds.")
+    o.table("a3_burnin", ["Family", "α", "Series", "Periods\n8,000–11,000", "Periods\n11,000–16,000", "Difference,\n% of retained-\nwindow mean", "95% CI,\n± % points"], rows, "Table A3 — Burn-in check: later window against the pilot window", note="Means over replications of each run's window means; difference in per cent of the pilot-window mean; CI across the five seeds.")
 
     # A4 loggain main block
     o.section("A4. The loggain rule as the bounded variant", "Main block and the alpha cells beyond the grid, power-law cost, pilot C (same seeds as pilot D); medians over five replications. Compare Table 3.")
@@ -261,7 +261,8 @@ def main():
         for al in [0.05, 0.1, 0.3, 0.5, 0.7, 0.9]:
             x = es[(es.family == fm) & (es.alpha == al)].set_index("variant")
             rows.append([FAMTX[fm] if al == 0.05 else "", f"{al:g}", f"{100*x.loc['current'].did_itt_median:.2f}"] + [f"{100*x.loc[v].did_owner_median:.2f}" for v in want] + [f"{100*x.loc['current'].post_gap_owner_mean:.2f}", f"{int(x.loc['B_k10'].n_matched):,}"])
-    o.table("a14_event_study", ["Family", "α", "ITT DiD", "Owner DiD:\nraw-share matching", "owner-path\nmatching", "hit-free\nk = 10", "same\nhit count", "Post-entry\ngap", "matched\nevents (B)"], rows, "Table A14 — Event study under four matchings")
+    o.table("a14_event_study", ["Family", "α", "ITT DiD", "Owner DiD:\nraw-share matching", "owner-path\nmatching", "hit-free\nk = 10", "same\nhit count", "Post-entry\ngap", "matched\nevents (B)"], rows, "Table A14 — Event study under four matchings",
+            note="Percentage points per period; 54 traced runs, moment rule. ITT DiD: difference in differences of raw log-share growth, 50 periods before and after entry, joiner minus matched standalone. Owner DiD: the same on the owner path (net of floor recapitalization), under four matchings: closest raw share at entry; closest owner-path share; both sides free of floor hits for 10 periods before entry; the same number of floor hits in the pre-window. Post-entry gap: joiner's owner-path growth minus the control's over the 50 periods after entry, raw-share matching. Matched events: number of matched entries under the hit-free matching.")
 
     # A15 burstiness
     bs = pd.read_csv(P("burstiness_summary.csv")).groupby(["family", "alpha"]).mean(numeric_only=True)

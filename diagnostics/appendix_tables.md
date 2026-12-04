@@ -77,7 +77,7 @@ Twenty pilot D runs under the moment rule (Laplace α ∈ {0, 0.1, 0.3}, t₃ α
 
 **Table A3 — Burn-in check: later window against the pilot window**
 
-| Family | α | Series | Pilot window | Periods 11,000–16,000 | Difference, % of pilot mean | 95% CI, ± % points |
+| Family | α | Series | Periods 8,000–11,000 | Periods 11,000–16,000 | Difference, % of retained- window mean | 95% CI, ± % points |
 |---|---|---|---|---|---|---|
 | Laplace | 0 | Floor-hit rate, standalone (all-firm) | 0.1151 | 0.1152 | +0.09% | ±1.05 |
 | Laplace | 0 | Hill exponent | 1.0710 | 1.0653 | -0.52% | ±1.54 |
@@ -526,6 +526,9 @@ Start α = 0.1; medians over five replications; moment / loggain where both exis
 |  | 0.5 | 0.33 | -0.25 | 0.56 | 0.32 | 0.40 | 0.32 | 25,408 |
 |  | 0.7 | 0.21 | -0.17 | 0.55 | 0.42 | 0.41 | 0.45 | 18,221 |
 |  | 0.9 | 0.10 | 0.05 | 0.50 | 0.48 | 0.40 | 0.50 | 12,760 |
+
+Percentage points per period; 54 traced runs, moment rule. ITT DiD: difference in differences of raw log-share growth, 50 periods before and after entry, joiner minus matched standalone. Owner DiD: the same on the owner path (net of floor recapitalization), under four matchings: closest raw share at entry; closest owner-path share; both sides free of floor hits for 10 periods before entry; the same number of floor hits in the pre-window. Post-entry gap: joiner's owner-path growth minus the control's over the 50 periods after entry, raw-share matching. Matched events: number of matched entries under the hit-free matching.
+
 
 
 ## A15. Clustering of floor hits

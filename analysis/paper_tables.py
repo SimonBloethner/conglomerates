@@ -223,14 +223,14 @@ def table3c(root, out):
             rows.append("midrule")
     note = ("$K^*$: equal-members reference (Section~\\ref{sec:conglomerates}). $K_{\\text{accept}}$: every feasible proposal accepted and no "
             "voluntary exit, i.e. the scope the floor and the one-firm-per-market constraint alone permit (a control without "
-            "knowledge). $K_{\\text{hom}}$: homogeneous economy (every market at $q = 0.20$), moment rule. $K$: base case. "
+            "knowledge). $K_{\\text{hom}}$: homogeneous economy (every market at $q = 0.20$), moment rule. $K$: baseline, moment rule. "
             "$K_{\\text{loggain}}$: the same gain estimated by its sample mean. Consent $= K_{\\text{accept}} - K$, "
             "Verif.\\ (verifiability) $= K - K_{\\text{loggain}}$; shares of $K_{\\text{accept}}$ in parentheses. The transfer conflict between members of unequal volatility, $K_{\\text{hom}} - K$, is "
             "0.0--0.4 members in every cell (at most 4\\% of $K^* - K_{\\text{loggain}}$) and is not shown.")
     open(os.path.join(out, "table3c_decomposition.tex"), "w").write(
         table(rows, ["Family", "$\\alpha$", "$K^*$", "$K_{\\text{accept}}$", "$K_{\\text{hom}}$", "$K$", "$K_{\\text{loggain}}$",
                      "Consent", "Verif."],
-              "Scope under five rules and the two differences that bound it, power-law cost; medians over five replications",
+              "Scope under four rules against the equal-members reference, and the two differences that bound it, power-law cost; medians over five replications",
               "tab:decomposition", note=note))
 
 
