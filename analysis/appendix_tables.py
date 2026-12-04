@@ -31,7 +31,7 @@ class Out:
     # LaTeX rendering (14 Nov): Unicode in headers, cells and notes is mapped to LaTeX; the "Table An --" prefix of the
     # Markdown caption is dropped because the appendix numbers its tables itself; headers may carry "\n" for a line
     # break (makecell); tables in WIDE are set as sidewaystable rather than shrunk.
-    WIDE = {"a3_burnin", "a6_recruit_size", "a6b_unit_unit", "a9_nu", "a12_equal_split", "a14_event_study",
+    WIDE = {"a3_burnin", "a6_recruit_size", "a6b_unit_unit", "a12_equal_split", "a14_event_study",
             "a16_growth_status", "a17_rank_mobility", "a17b_rank_mobility_status", "a13_endogenous", "a15_burstiness", "a5_acceptance_by_K", "a7c_cv_behaviour", "a19_accept"}
     UNI = [("σ̂²/σ²", "$\\hat\\sigma^2/\\sigma^2$"), ("Δ̂ᶜᵛ", "$\\hat\\Delta^{cv}$"), ("Δ̃", "$\\tilde\\Delta$"), ("Δ̂", "$\\hat\\Delta$"),
            ("ᾱ", "$\\bar\\alpha$"), ("w̄", "$\\bar w$"), ("t₃", "$t_3$"), ("₃", "$_3$"), ("b₀", "$b_0$"), ("₀", "$_0$"), ("α", "$\\alpha$"), ("ν", "$\\nu$"),
@@ -101,7 +101,7 @@ def main():
     o.section("A1. Planner benchmark K*", "Equal members, i.i.d. shocks at the median market volatility q = 0.20, Monte Carlo (2·10⁶ draws), capped at M = 50; ×5–×20 for the power-law form only.")
     x = b[b.cost_multiplier == 1.0].pivot_table(index=["family", "cost_type"], columns="alpha", values="K_star")
     rows = [[FAMTX[fm], ct.replace("_", " ")] + [str(int(x.loc[(fm, ct)][al])) for al in [0.1, 0.3, 0.5]] for fm in FAM for ct in ["power_law", "linear", "quadratic", "exponential"]]
-    o.table("a1_kstar", ["Family", "Cost form", "α = 0.1", "0.3", "0.5"], rows, "Table A1 — Planner's optimum K* by family, cost form and α")
+    o.table("a1_kstar", ["Family", "Cost form", "α = 0.1", "0.3", "0.5"], rows, "Table A1 — Equal-members reference K* by family, cost form and α")
     xh = b[(b.cost_multiplier > 1.0) & (b.cost_type == "power_law")].pivot_table(index=["family", "cost_multiplier"], columns="alpha", values="K_star")
     rows = [[FAMTX[fm], f"×{m:g}"] + [str(int(xh.loc[(fm, m)][al])) for al in [0.1, 0.3, 0.5]] for (fm, m) in xh.index]
     o.table("a1b_kstar_cost", ["Family", "Cost level", "α = 0.1", "0.3", "0.5"], rows, "Table A1b — K* at higher cost levels (power law)")
@@ -217,7 +217,7 @@ def main():
         for al in [0.1, 0.3, 0.5]:
             r = g.loc[(n_, al)]
             rows.append([f"{n_:g}" if al == 0.1 else "", f"{al:g}", f(r.K_mean, 1), f(r.cong_capital_share_median), f(r.hill_exponent_median), f(r.acceptance_rate), f(r.floor_exits_per_period, 1), f(r.floor_hit_rate_member_status / r.floor_hit_rate_standalone_status), f"{v.q50:.2f} [{v.q05:.2f}, {v.q95:.2f}]" if al == 0.1 else "", f"{v.share_below_half:.2f}" if al == 0.1 else ""])
-    o.table("a9_nu", ["ν", "α", "K", "Pooled", "Hill", "Acceptance", "Floor exits\n/ period", "Hazard\nratio", "σ̂²/σ²\nmedian [5%, 95%]", "share\n< ½"], rows, "Table A9 — ν block")
+    o.table("a9_nu", ["ν", "α", "K", "Pooled", "Hill", "Acceptance", "Floor exits\n/ period", "Member /\nstandalone\nhazard", "σ̂²/σ²\nmedian [5%, 95%]", "share\n$<$ ½"], rows, "Table A9 — ν block")
 
     # A10 cost forms and levels
     o.section("A10. Cost forms and levels", "Laplace (cost forms: all three families at α = 0.3 in the first table), power law unless stated; medians over five replications. Table 6b has the power-law level series.")

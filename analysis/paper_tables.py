@@ -86,7 +86,7 @@ def table1(sc, out):
         ["$M$", "markets", f"{s0['M']}", "set"],
         ["$N$", "firms per market", f"{s0['N']}", "set"],
         ["$g$", "time-average growth rate", f"{s0['g']}", "cancels from every share (3.1)"],
-        ["$c$", "reflecting floor, fraction of market mean", f"{s0['floor_c']}", "Hill exponent 1.06 at $\\alpha = 0$ (A2)"],
+        ["$c$", "reflecting floor, fraction of market mean", f"{s0['floor_c']}", "Hill exponent 1.06 at $\\alpha = 0$ (Table~\\ref{tab:a2_floor_calibration})"],
         ["$F$", "shock family", "normal, Laplace, $t_3$", "Laplace empirical; the others bracket it"],
         ["$q_m$", "market IQR of $x_{it}$", f"on $[{s0['sigma_range'][0]}, {s0['sigma_range'][1]}]$", "Stanley et al.\\ (1996) range (3.1)"],
         ["$\\rho$", "cross-market correlation", f"{s0['cross_corr']}", "independence"],
@@ -97,7 +97,7 @@ def table1(sc, out):
         ["$p$", "proposal probability per firm-period", f"{s0['merge_thresh']}", "uncalibrated; swept"],
         ["$l$", "decision window and lock-in", f"{s0['lookback']}", "practitioner lookback (3.3)"],
         ["--", "decision rule", "moment", "Booth--Fama estimate (3.3)"],
-        ["$T$", "periods per run; burn-in", f"{s0['T']:,}; {s0['burn_in']:,}", "relaxation check (A3)"],
+        ["$T$", "periods per run; burn-in", f"{s0['T']:,}; {s0['burn_in']:,}", "relaxation check (Table~\\ref{tab:a3_burnin})"],
         ["--", "replications per cell", str(len({s["rep"] for s in main})), "common random numbers"],
     ]
     note = ("Cost parameters: power law $b_0 = 2.032\\cdot10^{-5}$, $b_1 = 1.2$; linear $b_0 = 10^{-5}$, $b_1 = 4.225\\cdot10^{-5}$; "
@@ -172,7 +172,7 @@ def table3(d, c, b, out):
                            f(r.floor_hit_rate_member_status, 3), f(r.floor_hit_rate_standalone_status, 3)])
         if fam != FAM[-1]:
             rows.append("midrule"); rows_t.append("midrule")
-    note = ("$K$: mean members per active unit (moment rule; loggain twin from pilot C, run to $\\alpha = 0.5$); $K^*$: equal-members reference at the median "
+    note = ("$K$: mean members per active unit (moment rule; loggain twin on the same seeds); $K^*$: equal-members reference at the median "
             "market volatility, capped at $M = 50$, computed at $\\alpha \\in \\{0.1, 0.3, 0.5\\}$; pooled: share of economy capital held by members; "
             "acceptance: share of feasible proposals accepted.")
     open(os.path.join(out, "table3_scope.tex"), "w").write(
@@ -220,7 +220,7 @@ def table3c(root, out):
                          f"{consent:.1f} ({100 * consent / r.K_accept:.0f}\\%)", f"{verif:.1f} ({100 * verif / r.K_accept:.0f}\\%)"])
         if fam != FAM[-1]:
             rows.append("midrule")
-    note = ("$K^*$: equal-members reference (Section 3.4). $K_{\\text{accept}}$: every feasible proposal accepted and no "
+    note = ("$K^*$: equal-members reference (Section~\\ref{sec:conglomerates}). $K_{\\text{accept}}$: every feasible proposal accepted and no "
             "voluntary exit, i.e. the scope the floor and the one-firm-per-market constraint alone permit (a control without "
             "knowledge). $K_{\\text{hom}}$: homogeneous economy (every market at $q = 0.20$), moment rule. $K$: base case. "
             "$K_{\\text{loggain}}$: the same gain estimated by its sample mean. Consent $= K_{\\text{accept}} - K$, "

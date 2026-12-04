@@ -4,7 +4,7 @@
 
 Equal members, i.i.d. shocks at the median market volatility q = 0.20, Monte Carlo (2·10⁶ draws), capped at M = 50; ×5–×20 for the power-law form only.
 
-**Table A1 — Planner's optimum K* by family, cost form and α**
+**Table A1 — Equal-members reference K* by family, cost form and α**
 
 | Family | Cost form | α = 0.1 | 0.3 | 0.5 |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ Means over replications of each run's window means; difference in per cent of th
 
 ## A4. The loggain rule as the bounded variant
 
-Main block, power-law cost, pilot C (same seeds as pilot D); medians over five replications. Compare Table 3.
+Main block and the alpha cells beyond the grid, power-law cost, pilot C (same seeds as pilot D); medians over five replications. Compare Table 3.
 
 **Table A4 — Main block under the loggain rule**
 
@@ -335,7 +335,7 @@ Student-t with ν ∈ {2.5, 3, 4} at equal IQR, power law, moment rule; σ̂²/�
 
 **Table A9 — ν block**
 
-| ν | α | K | Pooled | Hill | Acceptance | Floor exits / period | Hazard ratio | σ̂²/σ² median [5%, 95%] | share < ½ |
+| ν | α | K | Pooled | Hill | Acceptance | Floor exits / period | Member / standalone hazard | σ̂²/σ² median [5%, 95%] | share $<$ ½ |
 |---|---|---|---|---|---|---|---|---|---|
 | 2.5 | 0.1 | 3.2 | 0.78 | 0.96 | 0.54 | 63.3 | 0.25 | 0.59 [0.29, 2.01] | 0.37 |
 |  | 0.3 | 4.1 | 0.85 | 1.02 | 0.50 | 53.5 | 0.17 |  |  |
@@ -511,12 +511,21 @@ Start α = 0.1; medians over five replications; moment / loggain where both exis
 | normal | 0.05 | 0.40 | -0.01 | 0.39 | 0.16 | 0.33 | 0.01 | 56,150 |
 |  | 0.1 | 0.39 | -0.03 | 0.39 | 0.17 | 0.32 | 0.02 | 48,120 |
 |  | 0.3 | 0.33 | -0.06 | 0.38 | 0.19 | 0.31 | 0.10 | 31,671 |
+|  | 0.5 | 0.22 | -0.08 | 0.34 | 0.23 | 0.32 | 0.18 | 19,337 |
+|  | 0.7 | 0.08 | -0.10 | 0.25 | 0.19 | 0.23 | 0.21 | 9,514 |
+|  | 0.9 | -0.01 | 0.06 | 0.25 | 0.22 | 0.19 | 0.26 | 4,063 |
 | Laplace | 0.05 | 0.49 | -0.12 | 0.49 | 0.15 | 0.44 | 0.04 | 50,951 |
 |  | 0.1 | 0.49 | -0.13 | 0.48 | 0.18 | 0.41 | 0.04 | 44,623 |
 |  | 0.3 | 0.43 | -0.16 | 0.54 | 0.25 | 0.41 | 0.17 | 31,468 |
+|  | 0.5 | 0.31 | -0.16 | 0.51 | 0.31 | 0.37 | 0.28 | 21,325 |
+|  | 0.7 | 0.17 | -0.10 | 0.46 | 0.35 | 0.40 | 0.37 | 12,490 |
+|  | 0.9 | 0.02 | 0.12 | 0.40 | 0.48 | 0.42 | 0.43 | 6,413 |
 | t₃ | 0.05 | 0.47 | -0.13 | 0.47 | 0.19 | 0.42 | 0.06 | 52,345 |
 |  | 0.1 | 0.47 | -0.15 | 0.50 | 0.22 | 0.43 | 0.08 | 46,277 |
 |  | 0.3 | 0.43 | -0.23 | 0.56 | 0.23 | 0.39 | 0.22 | 34,228 |
+|  | 0.5 | 0.33 | -0.25 | 0.56 | 0.32 | 0.40 | 0.32 | 25,408 |
+|  | 0.7 | 0.21 | -0.17 | 0.55 | 0.42 | 0.41 | 0.45 | 18,221 |
+|  | 0.9 | 0.10 | 0.05 | 0.50 | 0.48 | 0.40 | 0.50 | 12,760 |
 
 
 ## A15. Clustering of floor hits
@@ -530,17 +539,26 @@ Index of dispersion of floor hits per market-period against the binomial referen
 | Laplace | 0.05 | 5.48 | 3.50 [3.14, 3.80] | 0.89 | 0.73 | 0.89 | 48 |
 |  | 0.1 | 5.24 | 3.38 [3.04, 3.72] | 0.90 | 0.72 | 0.87 | 47 |
 |  | 0.3 | 4.18 | 2.83 [2.50, 3.20] | 0.92 | 0.63 | 0.77 | 44 |
+|  | 0.5 | 3.04 | 2.13 [1.91, 2.43] | 0.94 | 0.49 | 0.58 | 40 |
+|  | 0.7 | 1.91 | 1.53 [1.40, 1.68] | 0.96 | 0.29 | 0.30 | 31 |
+|  | 0.9 | 0.98 | 1.12 [1.07, 1.19] | 0.98 | 0.09 | 0.08 | 18 |
 | normal | 0.05 | 4.14 | 3.04 [2.61, 3.39] | 0.92 | 0.62 | 0.76 | 46 |
 |  | 0.1 | 3.92 | 2.95 [2.54, 3.30] | 0.92 | 0.59 | 0.73 | 46 |
 |  | 0.3 | 2.98 | 2.36 [2.06, 2.76] | 0.94 | 0.47 | 0.56 | 43 |
+|  | 0.5 | 2.02 | 1.78 [1.58, 2.04] | 0.96 | 0.30 | 0.33 | 35 |
+|  | 0.7 | 1.17 | 1.34 [1.23, 1.50] | 0.98 | 0.13 | 0.11 | 22 |
+|  | 0.9 | 0.53 | 1.04 [1.00, 1.10] | 0.99 | 0.02 | 0.02 | 9 |
 | t₃ | 0.05 | 6.15 | 4.56 [4.11, 4.90] | 0.88 | 0.75 | 0.93 | 49 |
 |  | 0.1 | 5.92 | 4.45 [3.98, 4.83] | 0.88 | 0.74 | 0.91 | 49 |
 |  | 0.3 | 4.95 | 3.79 [3.33, 4.18] | 0.90 | 0.68 | 0.85 | 47 |
+|  | 0.5 | 3.88 | 2.98 [2.58, 3.29] | 0.92 | 0.59 | 0.73 | 41 |
+|  | 0.7 | 2.83 | 2.03 [1.89, 2.26] | 0.94 | 0.46 | 0.54 | 32 |
+|  | 0.9 | 1.91 | 1.43 [1.32, 1.59] | 0.96 | 0.29 | 0.30 | 23 |
 
 
 ## A16. Growth-rate distributions of members and standalones
 
-Per-period log growth of market share before any floor lift, market-demeaned and divided by the market's shock IQR q_m; all post-burn-in firm-periods of the 27 traced runs (moment rule). MAD/SD is 0.707 for a Laplace and 0.798 for a normal distribution; the last column is the Laplace minus the normal maximum-likelihood log-likelihood per observation. Ratios in Table A16b are member over standalone of the same cell; the reference is the pooled-return standard deviation implied by the units' actual capital weights, sqrt(mean[(1 - α + α w_i)^2 + α^2 (Σ w^2 - w_i^2)]).
+Per-period log growth of market share before any floor lift, market-demeaned and divided by the market's shock IQR q_m; all post-burn-in firm-periods of the 54 traced runs (moment rule). MAD/SD is 0.707 for a Laplace and 0.798 for a normal distribution; the last column is the Laplace minus the normal maximum-likelihood log-likelihood per observation. Ratios in Table A16b are member over standalone of the same cell; the reference is the pooled-return standard deviation implied by the units' actual capital weights, sqrt(mean[(1 - α + α w_i)^2 + α^2 (Σ w^2 - w_i^2)]).
 
 **Table A16 — Growth-rate distributions by status**
 
@@ -552,20 +570,38 @@ Per-period log growth of market share before any floor lift, market-demeaned and
 |  |  | member | 0.681 | 0.918 | 0.03 | -1.57 | 1.60 | 0.798 | -0.048 |
 |  | 0.3 | standalone | 0.734 | 0.989 | 0.01 | -1.72 | 1.69 | 0.798 | -0.048 |
 |  |  | member | 0.567 | 0.760 | 0.07 | -1.29 | 1.36 | 0.796 | -0.046 |
+|  | 0.5 | standalone | 0.736 | 0.992 | 0.01 | -1.74 | 1.69 | 0.798 | -0.048 |
+|  |  | member | 0.452 | 0.598 | 0.09 | -1.04 | 1.10 | 0.792 | -0.040 |
+|  | 0.7 | standalone | 0.739 | 0.996 | 0.01 | -1.76 | 1.69 | 0.797 | -0.048 |
+|  |  | member | 0.340 | 0.438 | 0.08 | -0.80 | 0.84 | 0.782 | -0.029 |
+|  | 0.9 | standalone | 0.739 | 0.995 | 0.00 | -1.76 | 1.69 | 0.797 | -0.048 |
+|  |  | member | 0.239 | 0.288 | 0.05 | -0.59 | 0.61 | 0.759 | +0.002 |
 | Laplace | 0.05 | standalone | 1.010 | 1.011 | -0.00 | -2.80 | 2.77 | 0.713 | +0.064 |
 |  |  | member | 0.973 | 0.974 | 0.06 | -2.64 | 2.71 | 0.714 | +0.063 |
 |  | 0.1 | standalone | 1.010 | 1.011 | -0.00 | -2.80 | 2.76 | 0.713 | +0.064 |
 |  |  | member | 0.934 | 0.939 | 0.11 | -2.51 | 2.62 | 0.715 | +0.062 |
 |  | 0.3 | standalone | 1.009 | 1.013 | 0.01 | -2.81 | 2.74 | 0.714 | +0.062 |
 |  |  | member | 0.780 | 0.807 | 0.28 | -2.00 | 2.24 | 0.721 | +0.053 |
+|  | 0.5 | standalone | 1.011 | 1.022 | 0.00 | -2.83 | 2.72 | 0.716 | +0.060 |
+|  |  | member | 0.625 | 0.672 | 0.40 | -1.53 | 1.81 | 0.730 | +0.042 |
+|  | 0.7 | standalone | 1.016 | 1.033 | -0.00 | -2.85 | 2.72 | 0.717 | +0.058 |
+|  |  | member | 0.472 | 0.527 | 0.44 | -1.12 | 1.36 | 0.737 | +0.032 |
+|  | 0.9 | standalone | 1.017 | 1.040 | -0.02 | -2.86 | 2.71 | 0.718 | +0.056 |
+|  |  | member | 0.334 | 0.371 | 0.39 | -0.80 | 0.94 | 0.730 | +0.042 |
 | t₃ | 0.05 | standalone | 1.162 | 1.013 | -6.03 | -2.98 | 2.90 | 0.623 | +0.199 |
 |  |  | member | 1.081 | 0.977 | 3.48 | -2.76 | 2.88 | 0.643 | +0.167 |
 |  | 0.1 | standalone | 1.167 | 1.012 | -6.40 | -2.99 | 2.89 | 0.620 | +0.203 |
 |  |  | member | 1.043 | 0.944 | 4.20 | -2.63 | 2.81 | 0.643 | +0.167 |
 |  | 0.3 | standalone | 1.200 | 1.016 | -10.38 | -3.03 | 2.87 | 0.606 | +0.226 |
 |  |  | member | 0.888 | 0.815 | 5.01 | -2.12 | 2.47 | 0.646 | +0.163 |
+|  | 0.5 | standalone | 1.229 | 1.026 | -12.68 | -3.09 | 2.86 | 0.598 | +0.240 |
+|  |  | member | 0.741 | 0.683 | 5.61 | -1.65 | 2.10 | 0.644 | +0.168 |
+|  | 0.7 | standalone | 1.263 | 1.038 | -16.05 | -3.15 | 2.86 | 0.589 | +0.255 |
+|  |  | member | 0.603 | 0.548 | 5.98 | -1.26 | 1.72 | 0.634 | +0.184 |
+|  | 0.9 | standalone | 1.299 | 1.046 | -19.38 | -3.20 | 2.84 | 0.577 | +0.275 |
+|  |  | member | 0.479 | 0.406 | 7.47 | -0.96 | 1.39 | 0.607 | +0.230 |
 
-**Table A16b — Members' growth-rate scale and tails by unit size, relative to standalones**
+**Table A16b — Members' growth-rate scale and tails by unit size, relative to standalones, α ≤ 0.3**
 
 | Family | α | K | mean K | sd ratio | reference | p1 ratio | p99 ratio |
 |---|---|---|---|---|---|---|---|
@@ -596,6 +632,41 @@ Per-period log growth of market share before any floor lift, market-demeaned and
 |  | 0.3 | 2 | 2.0 | 0.807 | 0.868 | 0.787 | 0.940 |
 |  |  | 3–4 | 3.5 | 0.761 | 0.807 | 0.732 | 0.885 |
 |  |  | 5+ | 8.0 | 0.722 | 0.758 | 0.674 | 0.840 |
+
+A member's lower tail is cut more than its scale (p1 ratio below the sd ratio) and its upper tail less; the scale itself is what linear pooling of gross returns predicts.
+
+
+**Table A16c — Members' growth-rate scale and tails by unit size, relative to standalones, α ≥ 0.5**
+
+| Family | α | K | mean K | sd ratio | reference | p1 ratio | p99 ratio |
+|---|---|---|---|---|---|---|---|
+| normal | 0.5 | 2 | 2.0 | 0.813 | 0.799 | 0.798 | 0.845 |
+|  |  | 3–4 | 3.5 | 0.712 | 0.699 | 0.695 | 0.745 |
+|  |  | 5+ | 10.1 | 0.599 | 0.597 | 0.576 | 0.636 |
+|  | 0.7 | 2 | 2.0 | 0.774 | 0.756 | 0.771 | 0.807 |
+|  |  | 3–4 | 3.5 | 0.643 | 0.628 | 0.640 | 0.678 |
+|  |  | 5+ | 13.9 | 0.445 | 0.440 | 0.434 | 0.480 |
+|  | 0.9 | 2 | 2.0 | 0.770 | 0.748 | 0.778 | 0.814 |
+|  |  | 3–4 | 3.5 | 0.624 | 0.606 | 0.642 | 0.671 |
+|  |  | 5+ | 20.4 | 0.309 | 0.297 | 0.317 | 0.342 |
+| Laplace | 0.5 | 2 | 2.0 | 0.818 | 0.801 | 0.746 | 0.858 |
+|  |  | 3–4 | 3.5 | 0.717 | 0.703 | 0.642 | 0.755 |
+|  |  | 5+ | 11.2 | 0.597 | 0.593 | 0.519 | 0.645 |
+|  | 0.7 | 2 | 2.0 | 0.784 | 0.760 | 0.708 | 0.822 |
+|  |  | 3–4 | 3.4 | 0.657 | 0.636 | 0.579 | 0.686 |
+|  |  | 5+ | 16.0 | 0.445 | 0.433 | 0.370 | 0.476 |
+|  | 0.9 | 2 | 2.0 | 0.772 | 0.751 | 0.707 | 0.800 |
+|  |  | 3–4 | 3.4 | 0.635 | 0.618 | 0.563 | 0.670 |
+|  |  | 5+ | 24.0 | 0.308 | 0.288 | 0.258 | 0.323 |
+| t₃ | 0.5 | 2 | 2.0 | 0.744 | 0.802 | 0.717 | 0.900 |
+|  |  | 3–4 | 3.5 | 0.677 | 0.705 | 0.618 | 0.816 |
+|  |  | 5+ | 11.1 | 0.581 | 0.597 | 0.503 | 0.706 |
+|  | 0.7 | 2 | 2.0 | 0.714 | 0.760 | 0.685 | 0.867 |
+|  |  | 3–4 | 3.4 | 0.618 | 0.637 | 0.555 | 0.760 |
+|  |  | 5+ | 15.4 | 0.453 | 0.444 | 0.365 | 0.572 |
+|  | 0.9 | 2 | 2.0 | 0.698 | 0.746 | 0.686 | 0.874 |
+|  |  | 3–4 | 3.4 | 0.586 | 0.612 | 0.549 | 0.739 |
+|  |  | 5+ | 23.5 | 0.344 | 0.306 | 0.262 | 0.452 |
 
 A member's lower tail is cut more than its scale (p1 ratio below the sd ratio) and its upper tail less; the scale itself is what linear pooling of gross returns predicts.
 
@@ -650,7 +721,7 @@ Every feasible proposal merges and no one leaves by choice; 45 runs on the main 
 
 ## A17. Rank mobility and persistence within markets
 
-From the 27 traced runs plus nine traced α = 0 runs (moment rule, power law; means over three replications). Ranks are of log market share within the market (50 firms) at an origin t every 100 periods and at t + 100. Spearman: rank correlation across the two dates; top-decile persistence: share of a market's five largest firms at t still among the five largest at t + 100; leader turnover: share of markets whose largest firm has changed; mean rank change: mean absolute change in rank. The hit-free sample drops every firm lifted at the floor in (t, t + 100] and re-ranks the rest. Owners: owning units across the economy, a conglomerate counted once. α = 0 is the standalone baseline.
+From the 54 traced runs plus nine traced α = 0 runs (moment rule, power law; means over three replications). Ranks are of log market share within the market (50 firms) at an origin t every 100 periods and at t + 100. Spearman: rank correlation across the two dates; top-decile persistence: share of a market's five largest firms at t still among the five largest at t + 100; leader turnover: share of markets whose largest firm has changed; mean rank change: mean absolute change in rank. The hit-free sample drops every firm lifted at the floor in (t, t + 100] and re-ranks the rest. Owners: owning units across the economy, a conglomerate counted once. α = 0 is the standalone baseline.
 
 **Table A17 — Rank mobility within markets and persistence of owners, lag 100 periods**
 
@@ -660,14 +731,23 @@ From the 27 traced runs plus nine traced α = 0 runs (moment rule, power law; me
 |  | 0.05 | 0.34 / 0.42 | 0.48 / 0.46 | 0.59 / 0.62 | 12.9 | 0.66 | 0.38 | 0.63 |
 |  | 0.1 | 0.36 / 0.43 | 0.49 / 0.47 | 0.59 / 0.62 | 12.7 | 0.63 | 0.38 | 0.66 |
 |  | 0.3 | 0.45 / 0.49 | 0.53 / 0.50 | 0.58 / 0.59 | 11.6 | 0.52 | 0.40 | 0.69 |
+|  | 0.5 | 0.57 / 0.59 | 0.58 / 0.56 | 0.55 / 0.55 | 10.1 | 0.38 | 0.43 | 0.70 |
+|  | 0.7 | 0.71 / 0.72 | 0.64 / 0.63 | 0.50 / 0.50 | 8.2 | 0.23 | 0.50 | 0.72 |
+|  | 0.9 | 0.85 / 0.85 | 0.71 / 0.70 | 0.45 / 0.45 | 5.8 | 0.11 | 0.65 | 0.76 |
 | Laplace | 0 | 0.21 / 0.31 | 0.35 / 0.36 | 0.73 / 0.71 | 14.4 | 0.78 | 0.20 | 0.37 |
 |  | 0.05 | 0.22 / 0.31 | 0.36 / 0.35 | 0.73 / 0.71 | 14.3 | 0.77 | 0.24 | 0.55 |
 |  | 0.1 | 0.24 / 0.32 | 0.37 / 0.35 | 0.72 / 0.72 | 14.1 | 0.75 | 0.24 | 0.59 |
 |  | 0.3 | 0.32 / 0.35 | 0.41 / 0.37 | 0.71 / 0.71 | 13.2 | 0.64 | 0.27 | 0.68 |
+|  | 0.5 | 0.43 / 0.45 | 0.47 / 0.43 | 0.69 / 0.67 | 11.9 | 0.50 | 0.31 | 0.71 |
+|  | 0.7 | 0.58 / 0.60 | 0.55 / 0.52 | 0.61 / 0.60 | 10.0 | 0.34 | 0.35 | 0.72 |
+|  | 0.9 | 0.75 / 0.77 | 0.63 / 0.62 | 0.53 / 0.52 | 7.4 | 0.17 | 0.45 | 0.75 |
 | t₃ | 0 | 0.16 / 0.29 | 0.31 / 0.32 | 0.77 / 0.74 | 14.9 | 0.83 | 0.16 | 0.32 |
 |  | 0.05 | 0.17 / 0.29 | 0.32 / 0.32 | 0.77 / 0.74 | 14.8 | 0.81 | 0.19 | 0.50 |
 |  | 0.1 | 0.19 / 0.29 | 0.32 / 0.32 | 0.77 / 0.73 | 14.7 | 0.80 | 0.19 | 0.55 |
 |  | 0.3 | 0.25 / 0.32 | 0.36 / 0.36 | 0.75 / 0.72 | 13.9 | 0.71 | 0.23 | 0.67 |
+|  | 0.5 | 0.35 / 0.40 | 0.42 / 0.39 | 0.74 / 0.72 | 12.8 | 0.59 | 0.25 | 0.74 |
+|  | 0.7 | 0.49 / 0.52 | 0.49 / 0.45 | 0.69 / 0.67 | 11.2 | 0.45 | 0.28 | 0.76 |
+|  | 0.9 | 0.64 / 0.67 | 0.56 / 0.54 | 0.64 / 0.62 | 9.1 | 0.30 | 0.33 | 0.80 |
 
 Pooling lowers rank mobility within markets in every family (persistence rises with the sharing rate) and makes the top decile of owners more persistent; the hit-free columns show that part, not all, of the fall is fewer recapitalizations at the floor.
 
@@ -679,12 +759,21 @@ Pooling lowers rank mobility within markets in every family (persistence rises w
 | normal | 0.05 | 0.46 / 0.65 | 12.2 / 14.0 | 0.55 / 0.83 | 0.87 |
 |  | 0.1 | 0.48 / 0.63 | 12.0 / 14.1 | 0.52 / 0.84 | 0.94 |
 |  | 0.3 | 0.53 / 0.48 | 10.9 / 13.6 | 0.41 / 0.82 | 0.99 |
+|  | 0.5 | 0.58 / 0.42 | 9.5 / 12.6 | 0.29 / 0.78 | 0.99 |
+|  | 0.7 | 0.65 / 0.43 | 7.7 / 11.1 | 0.16 / 0.73 | 1.00 |
+|  | 0.9 | 0.71 / 0.57 | 5.6 / 8.8 | 0.06 / 0.69 | 0.99 |
 | Laplace | 0.05 | 0.35 / 0.43 | 13.6 / 15.1 | 0.67 / 0.88 | 0.88 |
 |  | 0.1 | 0.37 / 0.36 | 13.4 / 15.1 | 0.65 / 0.89 | 0.93 |
 |  | 0.3 | 0.41 / 0.30 | 12.5 / 14.9 | 0.54 / 0.87 | 0.97 |
+|  | 0.5 | 0.47 / 0.25 | 11.2 / 14.1 | 0.40 / 0.83 | 0.98 |
+|  | 0.7 | 0.55 / 0.35 | 9.4 / 12.9 | 0.24 / 0.79 | 0.99 |
+|  | 0.9 | 0.64 / 0.44 | 7.0 / 11.2 | 0.11 / 0.76 | 0.99 |
 | t₃ | 0.05 | 0.31 / 0.34 | 14.2 / 15.5 | 0.73 / 0.90 | 0.84 |
 |  | 0.1 | 0.33 / 0.29 | 14.0 / 15.6 | 0.70 / 0.91 | 0.89 |
 |  | 0.3 | 0.37 / 0.28 | 13.1 / 15.3 | 0.60 / 0.89 | 0.95 |
+|  | 0.5 | 0.43 / 0.27 | 12.0 / 14.8 | 0.47 / 0.87 | 0.97 |
+|  | 0.7 | 0.49 / 0.34 | 10.4 / 13.8 | 0.33 / 0.84 | 0.98 |
+|  | 0.9 | 0.57 / 0.35 | 8.4 / 12.2 | 0.20 / 0.83 | 0.98 |
 
 Members' ranks move less than standalones' in every cell; the standalone top-decile figures rest on few firms, since members hold 84–99% of the top decile.
 

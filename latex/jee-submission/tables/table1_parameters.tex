@@ -10,7 +10,7 @@ Symbol & Meaning & Main block & Set by \\
 $M$ & markets & 50 & set \\
 $N$ & firms per market & 50 & set \\
 $g$ & time-average growth rate & 0.055 & cancels from every share (3.1) \\
-$c$ & reflecting floor, fraction of market mean & 0.12717 & Hill exponent 1.06 at $\alpha = 0$ (A2) \\
+$c$ & reflecting floor, fraction of market mean & 0.12717 & Hill exponent 1.06 at $\alpha = 0$ (Table~\ref{tab:a2_floor_calibration}) \\
 $F$ & shock family & normal, Laplace, $t_3$ & Laplace empirical; the others bracket it \\
 $q_m$ & market IQR of $x_{it}$ & on $[0.1, 0.3]$ & Stanley et al.\ (1996) range (3.1) \\
 $\rho$ & cross-market correlation & 0.0 & independence \\
@@ -21,7 +21,7 @@ $\Phi(40)$ & cost level & 0.0017 per period & common to the four forms \\
 $p$ & proposal probability per firm-period & 0.05 & uncalibrated; swept \\
 $l$ & decision window and lock-in & 50 & practitioner lookback (3.3) \\
 -- & decision rule & moment & Booth--Fama estimate (3.3) \\
-$T$ & periods per run; burn-in & 11,000; 8,000 & relaxation check (A3) \\
+$T$ & periods per run; burn-in & 11,000; 8,000 & relaxation check (Table~\ref{tab:a3_burnin}) \\
 -- & replications per cell & 5 & common random numbers \\
 \bottomrule
 \end{tabular}
