@@ -176,7 +176,7 @@ def test_traced_selection(d):
 
 
 def test_pilot_c_design_unchanged():
-    """C44: pilot_c/scenarios.json = pilot C's 2,145 scenarios (unchanged) + the 60 loggain twins."""
+    """C44: pilot_c/scenarios.json = pilot C's 2,145 scenarios (unchanged) + the 60 loggain twins; C44b: + 50."""
     with open(os.path.join(ROOT, 'pilot_c', 'scenarios.json')) as f:
         stored = json.load(f)
     assert stored == pdd.generate_pilot_c_scenarios()
@@ -286,3 +286,19 @@ def test_c44_loggain_twins(d):
         assert s['decision_rule'] == 'loggain' and s['pilot'] == 'c'
         assert list(s) == list(t)
         assert all(s[k] == t[k] for k in t if k not in ('scenario_id', 'decision_rule', 'pilot', 'twin_id'))
+
+
+def test_c44b_lookback_twins(d):
+    """C44b: pilot C's loggain twins of the normal lookback scenarios (pilot C ids 2205-2254, twins of D 2145-2194)."""
+    tw, sid = pdd.generate_lookback_twins(d)
+    assert sid == 2255 and [s['scenario_id'] for s in tw] == list(range(2205, 2255))
+    assert [s['twin_id'] for s in tw] == list(range(2145, 2195))
+    assert [(s['lookback'], s['alpha'], s['rep']) for s in tw] == [
+        (l, a, r) for l in (20, 50, 100, 200, 500) for a in (0.1, 0.3) for r in range(pc.N_REPS)]
+    for s in tw:
+        t = d[s['twin_id']]
+        assert t['block'] == s['block'] == 'lookback' and t['decision_rule'] == 'moment' and t['log_family'] == 'normal'
+        assert s['decision_rule'] == 'loggain' and s['pilot'] == 'c'
+        assert list(s) == list(t)
+        assert all(s[k] == t[k] for k in t if k not in ('scenario_id', 'decision_rule', 'pilot', 'twin_id'))
+    assert pdd.generate_pilot_c_scenarios()[2205:] == tw

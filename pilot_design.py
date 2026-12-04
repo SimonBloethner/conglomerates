@@ -36,6 +36,8 @@ Total: 2145 runs
 C44: pilot_c/scenarios.json appends the loggain twins of pilot D's alpha-gap and alpha-0.9 scenarios (3 families ×
 α {0.6, 0.7, 0.8, 0.9} × 5 reps = 60, ids 2145-2204, built in pilot_design_d.generate_loggain_twins); the 2,145
 scenarios of generate_all_scenarios() are unchanged.
+C44b: then the loggain twins of pilot D's normal lookback cells (l ∈ {20, 50, 100, 200, 500} × α {0.1, 0.3} × 5 reps
+= 50, ids 2205-2254, block 'lookback', pilot_design_d.generate_lookback_twins).
 """
 import json
 import os
@@ -726,9 +728,10 @@ def main():
 
     # C44: pilot_c/scenarios.json also holds the 60 loggain twins of pilot D's alpha-gap and alpha-0.9 scenarios
     # (ids 2145-2204, pilot_design_d.generate_pilot_c_scenarios); generate_all_scenarios() stays the 2,145 above.
+    # C44b: and the 50 loggain twins of pilot D's normal lookback cells (ids 2205-2254).
     import pilot_design_d
     scenarios = pilot_design_d.generate_pilot_c_scenarios()
-    print(f"  C44 loggain twins: {len(scenarios) - 2145} runs; file total {len(scenarios)}")
+    print(f"  C44/C44b loggain twins: {len(scenarios) - 2145} runs; file total {len(scenarios)}")
     output_path = write_scenarios_json(scenarios)
 
     # Print burn-in scenario info

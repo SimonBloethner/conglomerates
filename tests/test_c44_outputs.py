@@ -13,7 +13,7 @@ NEW_ALPHAS = [0.5, 0.7, 0.9]
 def test_loggain_twin_rows():
     c = pd.read_csv(os.path.join(C, 'tidy.csv'))
     d = pd.read_csv(os.path.join(D, 'tidy.csv')).set_index('scenario_id')
-    t = c[c.scenario_id >= 2145]
+    t = c[c.scenario_id.between(2145, 2204)]  # C44b appends 2205-2254
     assert len(t) == 60 and list(t.scenario_id) == list(range(2145, 2205))
     assert (t.decision_rule == 'loggain').all() and set(t.block) == {'alpha-gap', 'alpha-0.9'}
     assert t.groupby(['log_family', 'alpha']).size().eq(5).all() and sorted(t.alpha.unique()) == [0.6, 0.7, 0.8, 0.9]

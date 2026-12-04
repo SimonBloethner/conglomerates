@@ -31,13 +31,13 @@ EXPECTED_TIDY_COLUMNS = [
     'pool_ruin_per_period', 'pool_shortfall_per_period', 'pool_wipeout_total',  # C31, C34
 ]
 
-EXPECTED_TOTAL_ROWS = 2205  # C35: cost-level-high block; C36: moment block; C44: 60 loggain twins (alpha 0.6-0.9)
+EXPECTED_TOTAL_ROWS = 2255  # C35: cost-level-high block; C36: moment block; C44: 60 loggain twins (alpha 0.6-0.9); C44b: 50 normal lookback twins
 
 EXPECTED_BLOCK_COUNTS = {
     'main': 540,
     'equal-split': 180,
     'cost-level': 360,
-    'lookback': 100,
+    'lookback': 150,  # C44b: + 50 loggain twins of pilot D's normal lookback cells
     'correlation': 45,
     'endogenous-alpha': 60,
     'rule-replay': 45,
@@ -54,6 +54,7 @@ EXPECTED_BLOCK_COUNTS = {
 EXPECTED_LOOKBACK_BY_FAMILY = {
     'laplace': 50,
     't3': 50,
+    'normal': 50,  # C44b: loggain twins of pilot D's normal lookback cells
 }
 
 EXPECTED_ALPHA_SCATTER_COLUMNS = [
