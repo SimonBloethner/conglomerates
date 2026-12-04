@@ -142,7 +142,7 @@ def table2(sc, out):
         ["equal split", "net pool split equally; all four cost schedules", "normal", grid, f"{n('equal-split'):,}"],
         ["cost level", "$\\times 0.5$, $\\times 2$: all four schedules (linear and quadratic also with $b_1, b_2$ scaled); $\\times 5$, $\\times 10$, $\\times 20$: power law",
          "Laplace; $t_3$ at the high levels", "grid; 0.1, 0.3, 0.5 at the high levels", f"{n('cost-level', 'cost-level-full', 'cost-level-high'):,}"],
-        ["endogenous $\\alpha$", "$\\alpha_C$ renegotiated by each unit, start 0.1; all four cost schedules", "all three", "--", f"{n('endogenous-alpha'):,}"],
+        ["endogenous $\\alpha$", "$\\alpha_C$ renegotiated by each conglomerate, start 0.1; all four cost schedules", "all three", "--", f"{n('endogenous-alpha'):,}"],
         ["$\\alpha$ beyond the grid", "the main power-law scenarios at $\\alpha \\in \\{0.6, 0.7, 0.8, 0.9\\}$", "all three", "0.6--0.9", f"{n('alpha-0.9', 'alpha-gap'):,}"],
         G("Decisions"),
         ["lookback", "$l \\in \\{20, 50, 100, 200, 500\\}$", "all three", "0.1, 0.3", f"{n('lookback'):,}"],
@@ -185,7 +185,7 @@ def table3(d, c, b, out):
                            f(r.floor_hit_rate_member_status, 3), f(r.floor_hit_rate_standalone_status, 3)])
         if fam != FAM[-1]:
             rows.append("midrule"); rows_t.append("midrule")
-    note = ("$K$: mean members per active unit (moment rule; loggain twin on the same seeds); $K^*$: equal-members reference at the median "
+    note = ("$K$: mean members per active conglomerate (moment rule; loggain twin on the same seeds); $K^*$: equal-members reference at the median "
             "market volatility, capped at $M = 50$, computed at $\\alpha \\in \\{0.1, 0.3, 0.5\\}$; pooled: share of economy capital held by members; "
             "acceptance: share of feasible proposals accepted.")
     open(os.path.join(out, "table3_scope.tex"), "w").write(
@@ -285,7 +285,7 @@ def table3c_accept(root, out):
     note = ("Environment $= K^* - K_{\\text{accept}}$, consent $= K_{\\text{accept}} - K_{\\text{hom}}$, transfer $= K_{\\text{hom}} - K$, "
             "verifiability $= K - K_{\\text{loggain}}$; shares in parentheses are of $K^* - K_{\\text{loggain}}$ (the four parts sum to it). $K_{\\text{accept}}$: heterogeneous economy, every feasible "
             "proposal accepted and no voluntary exit (a control without knowledge). A negative environment part means the "
-            "environment alone permits units larger than $K^*$. The consent part compares the heterogeneous accept economy "
+            "environment alone permits conglomerates larger than $K^*$. The consent part compares the heterogeneous accept economy "
             "with the homogeneous moment economy, so it also holds the homogeneous-heterogeneous difference of the accept rule.")
     open(os.path.join(out, "table3c_decomposition_accept.tex"), "w").write(
         table(rows, ["Family", "$\\alpha$", "$K^*$", "$K_{\\text{accept}}$", "$K_{\\text{hom}}$", "$K$", "$K_{\\text{loggain}}$",
@@ -297,7 +297,7 @@ def table3c_accept(root, out):
 # ---------------------------------------------------------------- Table 4
 def table4(root, out):
     """Table 4 (14 Nov, main text): the owner-return gap (mean, median), its ordinary-period share and the hazard ratio
-    in one six-column table. The split by unit size (table4a_owner_by_K.tex) and the floor rates by status
+    in one six-column table. The split by conglomerate size (table4a_owner_by_K.tex) and the floor rates by status
     (table4b_hazard.tex) go to the appendix."""
     p = pd.read_csv(os.path.join(root, "pilot_d", "status_panel_summary.csv")).groupby(["family", "alpha"]).mean(numeric_only=True)
     dec = pd.read_csv(os.path.join(root, "pilot_d", "status_panel_decomposition.csv"))
@@ -321,9 +321,9 @@ def table4(root, out):
         table(rows, ["Family", "$\\alpha$", "Gap, mean", "Gap, median", "Ordinary share", "Hazard ratio"],
               "Owners' time-average growth and ruin hazard by affiliation status", "tab:owner", note=note))
     open(os.path.join(out, "table4a_owner_by_K.tex"), "w").write(
-        table(rows_k, ["Family", "$\\alpha$", "All units", "$K = 2$", "$K = 3$--4", "$K \\geq 5$"],
-              "The owner-return gap by unit size, percentage points per period", "tab:owner-byK",
-              note="Mean member minus standalone gap of Table~\\ref{tab:owner}, split by the size of the member's unit."))
+        table(rows_k, ["Family", "$\\alpha$", "All $K$", "$K = 2$", "$K = 3$--4", "$K \\geq 5$"],
+              "The owner-return gap by conglomerate size, percentage points per period", "tab:owner-byK",
+              note="Mean member minus standalone gap of Table~\\ref{tab:owner}, split by the size of the member's conglomerate."))
     note_h = ("Floor hits per firm-period of that status, within market $\\times$ size decile; same traced runs as "
               "Table~\\ref{tab:owner}. Hazard ratio $=$ standalone / member.")
     open(os.path.join(out, "table4b_hazard.tex"), "w").write(
@@ -349,14 +349,14 @@ def table5(d, root, out):
         units.append(f"{len(s):,}")
         if g9 is not None:
             fixed.append(f"$K = {g9.loc[fam].K_mean:.1f}$, Hill {g9.loc[fam].hill_exponent_median:.2f}")
-    note = ("Endogenous-$\\alpha$ block, power-law cost, start $\\alpha_C = 0.1$; adopted $\\alpha$ over unit-periods; share at 1: unit-periods at $\\alpha_C = 1$. "
-            "$\\rho$: Spearman correlation of a unit's time-averaged rate with the mean IQR of its members' markets, over the "
-            + " / ".join(units) + " units alive at $T$ (normal / Laplace / $t_3$). ")
+    note = ("Endogenous-$\\alpha$ block, power-law cost, start $\\alpha_C = 0.1$; adopted $\\alpha$ over conglomerate-periods; share at 1: conglomerate-periods at $\\alpha_C = 1$. "
+            "$\\rho$: Spearman correlation of a conglomerate's time-averaged rate with the mean IQR of its members' markets, over the "
+            + " / ".join(units) + " conglomerates alive at $T$ (normal / Laplace / $t_3$). ")
     if fixed:
         note += "For comparison, the fixed $\\alpha = 0.9$ cell gives " + "; ".join(fixed) + " (same order)."
     open(os.path.join(out, "table5_endogenous_alpha.tex"), "w").write(
         table(rows, ["Family", "$\\bar\\alpha$", "median", "share at 1", "$K$", "Pooled", "Hill", "$\\rho(\\alpha, \\bar q)$"],
-              "The sharing rate units choose", "tab:endogenous", note=note))
+              "The sharing rate conglomerates choose", "tab:endogenous", note=note))
 
 
 def nu_row(d, cols):

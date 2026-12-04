@@ -159,7 +159,7 @@ def main():
     am = pd.read_csv(P("acceptance_by_K.csv")); al_ = pd.read_csv(os.path.join(root, "pilot_c", "acceptance_by_K.csv"))
     sel = lambda t: t[(t.block == "main") & (t.alpha == 0.3) & (t.p == 0.05) & (t.K <= 12)]
     gm = med(sel(am), ["family", "K"], ["acceptance", "binding_median", "marginal_gain_into_K", "marginal_cost_into_K"]); gl = med(sel(al_), ["family", "K"], ["acceptance", "binding_median"])
-    o.section("A5. Consent by scope", "Acceptance of feasible proposals by size K of the prospective unit, α = 0.3, p = 0.05; binding gain = min over members of Δ̃ᵢ(Ĉ) − max{0, Δ̃ᵢ(Cᵢ)}; marginal gain = equal-weight Section 2 gain into K; medians over five replications. Figure 6.")
+    o.section("A5. Consent by scope", "Acceptance of feasible proposals by size K of the prospective conglomerate, α = 0.3, p = 0.05; binding gain = min over members of Δ̃ᵢ(Ĉ) − max{0, Δ̃ᵢ(Cᵢ)}; marginal gain = equal-weight Section 2 gain into K; medians over five replications. Figure 6.")
     rows = []
     for fm in FAM:
         for K in range(2, 13):
@@ -190,9 +190,9 @@ def main():
     o.table("a7_approximation", ["Family", "K", "(Δ̃ − Δ̂)/Δ̂\nmedian [5%, 95%]", "higher-order share,\nmedian [5%, 95%]", "replay\nweight term", "sign\ndiffers"], rows, "Table A7 — Size of the omitted terms and of the replay's first-order term")
 
 
-    # A6b unit+unit by volatility bin (C39)
+    # A6b conglomerate+conglomerate by volatility bin (C39)
     uu = pd.read_csv(P("unit_unit_by_volbin_pooled.csv"))
-    o.section("A6b. Unit\u2013unit proposals by relative volatility (C39)", "Same 15 runs as A6 with the proposal type recorded. Among proposals whose entrant side holds w \u2265 0.2, unit\u2013unit mergers are 42\u201346% at K = 4 and 88\u2013100% at K \u2265 8. Entrant calmer: the smaller unit has the lower mean member IQR. Calm binds: share of proposals in which the binding member (smallest margin) sits in the calmer unit.")
+    o.section("A6b. Conglomerate\u2013conglomerate proposals by relative volatility (C39)", "Same 15 runs as A6 with the proposal type recorded. Among proposals whose entrant side holds w \u2265 0.2, conglomerate\u2013conglomerate mergers are 42\u201346% at K = 4 and 88\u2013100% at K \u2265 8. Entrant calmer: the smaller conglomerate has the lower mean member IQR. Calm binds: share of proposals in which the binding member (smallest margin) sits in the calmer conglomerate.")
     rows = []
     for fm in FAM:
         for K in [4, 5, 6, 7, 8, 10, 12]:
@@ -201,7 +201,7 @@ def main():
                 continue
             c_ = a_[a_.volbin == "entrant calmer"].iloc[0]; v_ = a_[a_.volbin == "entrant more volatile"].iloc[0]
             rows.append([FAMTX[fm] if K == 4 else "", str(K), f"{int(c_.proposals + v_.proposals):,}", f(c_.acceptance), f(v_.acceptance), f(c_.share_calm_binds), f(v_.share_calm_binds), f"{c_.binding_mean:.1e}", f"{v_.binding_mean:.1e}"])
-    o.table("a6b_unit_unit", ["Family", "K", "Unit–unit\nproposals", "Accept.,\nentrant\ncalmer", "entrant\nmore\nvolatile", "Calm unit\nbinds, entrant\ncalmer", "entrant\nmore\nvolatile", "Binding\nmean, entrant\ncalmer", "entrant\nmore\nvolatile"], rows, "Table A6b \u2014 Unit\u2013unit proposals: who refuses", note="The volatile side refuses: when the entrant unit is calmer, the incumbent (volatile) unit holds the binding member in 67\u201387% of proposals and acceptance is about half that of the other bin.")
+    o.table("a6b_unit_unit", ["Family", "K", "Cong.–cong.\nproposals", "Accept.,\nentrant\ncalmer", "entrant\nmore\nvolatile", "Calm cong.\nbinds, entrant\ncalmer", "entrant\nmore\nvolatile", "Binding\nmean, entrant\ncalmer", "entrant\nmore\nvolatile"], rows, "Table A6b \u2014 Conglomerate\u2013conglomerate proposals: who refuses", note="The volatile side refuses: when the entrant conglomerate is calmer, the incumbent (volatile) conglomerate holds the binding member in 67\u201387% of proposals and acceptance is about half that of the other bin.")
 
     # A7b cv rule (C39)
     cvr = pd.read_csv(P("approximation_error_cv.csv")); cvr = cvr[cvr.alpha == "all"]
@@ -252,7 +252,7 @@ def main():
         o.table(name, [{"floor_c": "c", "cross_corr": "correlation"}.get(keys[0], "M / N"), "α", "K", "Pooled", "Hill", "Acceptance", "Floor exits\n/ period"], rows, cap)
 
     # A12 equal split
-    o.section("A12. Equal sharing", "Normal shocks, four cost forms; medians over five replications; acceptance by proposal type (standalone–standalone, standalone–unit); pool ruin: members capped at limited liability per period.")
+    o.section("A12. Equal sharing", "Normal shocks, four cost forms; medians over five replications; acceptance by proposal type (standalone–standalone, standalone–conglomerate); pool ruin: members capped at limited liability per period.")
     eq = d[(d.block == "equal-split") & (d.alpha.isin([0.05, 0.1, 0.3, 0.5]))]
     g = med(eq, ["cost_type", "alpha"], ["K_mean", "cong_capital_share_median", "acceptance_rate_ss", "acceptance_rate_sc", "voluntary_exits_per_period", "pool_ruin_per_period", "pool_shortfall_per_period"])
     rows = [[ct.replace("_", " ") if al == 0.05 else "", f"{al:g}", f(r.K_mean, 1), f(r.cong_capital_share_median), f(r.acceptance_rate_ss), f(r.acceptance_rate_sc), f(r.voluntary_exits_per_period, 1), f(r.pool_ruin_per_period, 3), f"{r.pool_shortfall_per_period:.1e}"] for (ct, al), r in g.iterrows()]
@@ -288,7 +288,7 @@ def main():
     gd = pd.read_csv(P("growth_distributions.csv"))
     gd = gd[(gd.measure == "prelift")]
     o.section("A16. Growth-rate distributions of members and standalones",
-              "Per-period log growth of market share before any floor lift, market-demeaned and divided by the market's shock IQR q_m; all post-burn-in firm-periods of the 54 traced runs (moment rule). MAD/SD is 0.707 for a Laplace and 0.798 for a normal distribution; the last column is the Laplace minus the normal maximum-likelihood log-likelihood per observation. Ratios in Table A16b are member over standalone of the same cell; the reference is the pooled-return standard deviation implied by the units' actual capital weights, sqrt(mean[(1 - α + α w_i)^2 + α^2 (Σ w^2 - w_i^2)]).")
+              "Per-period log growth of market share before any floor lift, market-demeaned and divided by the market's shock IQR q_m; all post-burn-in firm-periods of the 54 traced runs (moment rule). MAD/SD is 0.707 for a Laplace and 0.798 for a normal distribution; the last column is the Laplace minus the normal maximum-likelihood log-likelihood per observation. Ratios in Table A16b are member over standalone of the same cell; the reference is the pooled-return standard deviation implied by the conglomerates' actual capital weights, sqrt(mean[(1 - α + α w_i)^2 + α^2 (Σ w^2 - w_i^2)]).")
     rows = []
     for fm in ["normal", "laplace", "t3"]:
         for al in [0.05, 0.1, 0.3, 0.5, 0.7, 0.9]:
@@ -299,8 +299,8 @@ def main():
     o.table("a16_growth_status", ["Family", "α", "Status", "sd", "IQR", "skew", "p1", "p99", "MAD/SD", "LL Laplace\nminus normal"], rows,
             "Table A16 — Growth-rate distributions by status")
     # C44: six alphas make one table too tall for a page; split at alpha = 0.5 (a16b: 0.05-0.3, a16c: 0.5-0.9)
-    for name, alphas, cap in [("a16b_growth_by_K", [0.05, 0.1, 0.3], "Table A16b — Members' growth-rate scale and tails by unit size, relative to standalones, α ≤ 0.3"),
-                              ("a16c_growth_by_K_high", [0.5, 0.7, 0.9], "Table A16c — Members' growth-rate scale and tails by unit size, relative to standalones, α ≥ 0.5")]:
+    for name, alphas, cap in [("a16b_growth_by_K", [0.05, 0.1, 0.3], "Table A16b — Members' growth-rate scale and tails by conglomerate size, relative to standalones, α ≤ 0.3"),
+                              ("a16c_growth_by_K_high", [0.5, 0.7, 0.9], "Table A16c — Members' growth-rate scale and tails by conglomerate size, relative to standalones, α ≥ 0.5")]:
         rows = []
         for fm in ["normal", "laplace", "t3"]:
             for al in alphas:
@@ -313,7 +313,7 @@ def main():
                 note="A member's lower tail is cut more than its scale (p1 ratio below the sd ratio) and its upper tail less; the scale itself is what linear pooling of gross returns predicts.")
 
     # A18 concentration (14 Nov): within-market HHI, top-decile owners' capital share, effective members, assortativity
-    o.section("A18. Concentration within markets and across owners", "Main block to α = 0.5, the same scenarios at α = 0.7 and 0.9 (C43, C38), power law, moment rule; medians over five replications of each run's median snapshot. Top decile: capital held by the largest ten per cent of owning units, a conglomerate counted as one owner. K_eff/K: inverse Herfindahl of members' capital weights over K. Assortativity: dispersion of members' market IQRs relative to a random set of the same size.")
+    o.section("A18. Concentration within markets and across owners", "Main block to α = 0.5, the same scenarios at α = 0.7 and 0.9 (C43, C38), power law, moment rule; medians over five replications of each run's median snapshot. Top decile: capital held by the largest ten per cent of owners, a conglomerate counted as one owner. K_eff/K: inverse Herfindahl of members' capital weights over K. Assortativity: dispersion of members' market IQRs relative to a random set of the same size.")
     m = d[(d.block.isin(["main", "alpha-gap", "alpha-0.9"])) & (d.cost_type == "power_law") & (d.decision_rule == "moment")
           & (d.alpha.isin([0.0, 0.1, 0.3, 0.5, 0.7, 0.9]))]
     g = med(m, ["log_family", "alpha"], ["hhi_within_median", "top10pct_aggregate_median", "K_eff_over_K_median", "assort_iqr"])
@@ -348,7 +348,7 @@ def main():
         x = rm[(rm.family == fm) & (rm.alpha == al) & (rm["sample"] == smp) & (rm.status == st) & (rm.measure == me)]
         return float(x.value.iloc[0]) if len(x) else np.nan
     o.section("A17. Rank mobility and persistence within markets",
-              "From the 54 traced runs plus nine traced α = 0 runs (moment rule, power law; means over three replications). Ranks are of log market share within the market (50 firms) at an origin t every 100 periods and at t + 100. Spearman: rank correlation across the two dates; top-decile persistence: share of a market's five largest firms at t still among the five largest at t + 100; leader turnover: share of markets whose largest firm has changed; mean rank change: mean absolute change in rank. The hit-free sample drops every firm lifted at the floor in (t, t + 100] and re-ranks the rest. Owners: owning units across the economy, a conglomerate counted once. α = 0 is the standalone baseline.")
+              "From the 54 traced runs plus nine traced α = 0 runs (moment rule, power law; means over three replications). Ranks are of log market share within the market (50 firms) at an origin t every 100 periods and at t + 100. Spearman: rank correlation across the two dates; top-decile persistence: share of a market's five largest firms at t still among the five largest at t + 100; leader turnover: share of markets whose largest firm has changed; mean rank change: mean absolute change in rank. The hit-free sample drops every firm lifted at the floor in (t, t + 100] and re-ranks the rest. Owners: across the economy, a conglomerate counted as one owner. α = 0 is the standalone baseline.")
     rows = []
     for fm in ["normal", "laplace", "t3"]:
         for al in [0.0, 0.05, 0.1, 0.3, 0.5, 0.7, 0.9]:

@@ -125,7 +125,7 @@ Main block and the alpha cells beyond the grid, power-law cost, pilot C (same se
 
 ## A5. Consent by scope
 
-Acceptance of feasible proposals by size K of the prospective unit, α = 0.3, p = 0.05; binding gain = min over members of Δ̃ᵢ(Ĉ) − max{0, Δ̃ᵢ(Cᵢ)}; marginal gain = equal-weight Section 2 gain into K; medians over five replications. Figure 6.
+Acceptance of feasible proposals by size K of the prospective conglomerate, α = 0.3, p = 0.05; binding gain = min over members of Δ̃ᵢ(Ĉ) − max{0, Δ̃ᵢ(Cᵢ)}; marginal gain = equal-weight Section 2 gain into K; medians over five replications. Figure 6.
 
 **Table A5 — Acceptance and binding gain by K, both rules**
 
@@ -222,13 +222,13 @@ Main block, power law, α = 0.3, moment rule, five replications pooled. Floor: s
 | t₃ | 8 | 0.32 [-0.16, 1.45] | 0.017 [-0.191, 0.351] | 0.27 | 0.8% |
 
 
-## A6b. Unit–unit proposals by relative volatility (C39)
+## A6b. Conglomerate–conglomerate proposals by relative volatility (C39)
 
-Same 15 runs as A6 with the proposal type recorded. Among proposals whose entrant side holds w ≥ 0.2, unit–unit mergers are 42–46% at K = 4 and 88–100% at K ≥ 8. Entrant calmer: the smaller unit has the lower mean member IQR. Calm binds: share of proposals in which the binding member (smallest margin) sits in the calmer unit.
+Same 15 runs as A6 with the proposal type recorded. Among proposals whose entrant side holds w ≥ 0.2, conglomerate–conglomerate mergers are 42–46% at K = 4 and 88–100% at K ≥ 8. Entrant calmer: the smaller conglomerate has the lower mean member IQR. Calm binds: share of proposals in which the binding member (smallest margin) sits in the calmer conglomerate.
 
-**Table A6b — Unit–unit proposals: who refuses**
+**Table A6b — Conglomerate–conglomerate proposals: who refuses**
 
-| Family | K | Unit–unit proposals | Accept., entrant calmer | entrant more volatile | Calm unit binds, entrant calmer | entrant more volatile | Binding mean, entrant calmer | entrant more volatile |
+| Family | K | Cong.–cong. proposals | Accept., entrant calmer | entrant more volatile | Calm cong. binds, entrant calmer | entrant more volatile | Binding mean, entrant calmer | entrant more volatile |
 |---|---|---|---|---|---|---|---|---|
 | normal | 4 | 4,031 | 0.79 | 0.80 | 0.21 | 0.33 | 3.8e-04 | 3.9e-04 |
 |  | 5 | 6,508 | 0.47 | 0.66 | 0.14 | 0.51 | -3.3e-05 | 4.0e-05 |
@@ -252,7 +252,7 @@ Same 15 runs as A6 with the proposal type recorded. Among proposals whose entran
 |  | 10 | 41,206 | 0.06 | 0.12 | 0.29 | 0.45 | -4.1e-03 | -5.3e-03 |
 |  | 12 | 38,359 | 0.03 | 0.06 | 0.33 | 0.40 | -4.8e-03 | -5.2e-03 |
 
-The volatile side refuses: when the entrant unit is calmer, the incumbent (volatile) unit holds the binding member in 67–87% of proposals and acceptance is about half that of the other bin.
+The volatile side refuses: when the entrant conglomerate is calmer, the incumbent (volatile) conglomerate holds the binding member in 67–87% of proposals and acceptance is about half that of the other bin.
 
 
 
@@ -454,7 +454,7 @@ Laplace, power law; medians over five replications.
 
 ## A12. Equal sharing
 
-Normal shocks, four cost forms; medians over five replications; acceptance by proposal type (standalone–standalone, standalone–unit); pool ruin: members capped at limited liability per period.
+Normal shocks, four cost forms; medians over five replications; acceptance by proposal type (standalone–standalone, standalone–conglomerate); pool ruin: members capped at limited liability per period.
 
 **Table A12 — Equal-split block**
 
@@ -561,7 +561,7 @@ Index of dispersion of floor hits per market-period against the binomial referen
 
 ## A16. Growth-rate distributions of members and standalones
 
-Per-period log growth of market share before any floor lift, market-demeaned and divided by the market's shock IQR q_m; all post-burn-in firm-periods of the 54 traced runs (moment rule). MAD/SD is 0.707 for a Laplace and 0.798 for a normal distribution; the last column is the Laplace minus the normal maximum-likelihood log-likelihood per observation. Ratios in Table A16b are member over standalone of the same cell; the reference is the pooled-return standard deviation implied by the units' actual capital weights, sqrt(mean[(1 - α + α w_i)^2 + α^2 (Σ w^2 - w_i^2)]).
+Per-period log growth of market share before any floor lift, market-demeaned and divided by the market's shock IQR q_m; all post-burn-in firm-periods of the 54 traced runs (moment rule). MAD/SD is 0.707 for a Laplace and 0.798 for a normal distribution; the last column is the Laplace minus the normal maximum-likelihood log-likelihood per observation. Ratios in Table A16b are member over standalone of the same cell; the reference is the pooled-return standard deviation implied by the conglomerates' actual capital weights, sqrt(mean[(1 - α + α w_i)^2 + α^2 (Σ w^2 - w_i^2)]).
 
 **Table A16 — Growth-rate distributions by status**
 
@@ -604,7 +604,7 @@ Per-period log growth of market share before any floor lift, market-demeaned and
 |  | 0.9 | standalone | 1.299 | 1.046 | -19.38 | -3.20 | 2.84 | 0.577 | +0.275 |
 |  |  | member | 0.479 | 0.406 | 7.47 | -0.96 | 1.39 | 0.607 | +0.230 |
 
-**Table A16b — Members' growth-rate scale and tails by unit size, relative to standalones, α ≤ 0.3**
+**Table A16b — Members' growth-rate scale and tails by conglomerate size, relative to standalones, α ≤ 0.3**
 
 | Family | α | K | mean K | sd ratio | reference | p1 ratio | p99 ratio |
 |---|---|---|---|---|---|---|---|
@@ -639,7 +639,7 @@ Per-period log growth of market share before any floor lift, market-demeaned and
 A member's lower tail is cut more than its scale (p1 ratio below the sd ratio) and its upper tail less; the scale itself is what linear pooling of gross returns predicts.
 
 
-**Table A16c — Members' growth-rate scale and tails by unit size, relative to standalones, α ≥ 0.5**
+**Table A16c — Members' growth-rate scale and tails by conglomerate size, relative to standalones, α ≥ 0.5**
 
 | Family | α | K | mean K | sd ratio | reference | p1 ratio | p99 ratio |
 |---|---|---|---|---|---|---|---|
@@ -677,7 +677,7 @@ A member's lower tail is cut more than its scale (p1 ratio below the sd ratio) a
 
 ## A18. Concentration within markets and across owners
 
-Main block to α = 0.5, the same scenarios at α = 0.7 and 0.9 (C43, C38), power law, moment rule; medians over five replications of each run's median snapshot. Top decile: capital held by the largest ten per cent of owning units, a conglomerate counted as one owner. K_eff/K: inverse Herfindahl of members' capital weights over K. Assortativity: dispersion of members' market IQRs relative to a random set of the same size.
+Main block to α = 0.5, the same scenarios at α = 0.7 and 0.9 (C43, C38), power law, moment rule; medians over five replications of each run's median snapshot. Top decile: capital held by the largest ten per cent of owners, a conglomerate counted as one owner. K_eff/K: inverse Herfindahl of members' capital weights over K. Assortativity: dispersion of members' market IQRs relative to a random set of the same size.
 
 **Table A18 — Concentration within markets and across owners**
 
@@ -724,7 +724,7 @@ Every feasible proposal merges and no one leaves by choice; 45 runs on the main 
 
 ## A17. Rank mobility and persistence within markets
 
-From the 54 traced runs plus nine traced α = 0 runs (moment rule, power law; means over three replications). Ranks are of log market share within the market (50 firms) at an origin t every 100 periods and at t + 100. Spearman: rank correlation across the two dates; top-decile persistence: share of a market's five largest firms at t still among the five largest at t + 100; leader turnover: share of markets whose largest firm has changed; mean rank change: mean absolute change in rank. The hit-free sample drops every firm lifted at the floor in (t, t + 100] and re-ranks the rest. Owners: owning units across the economy, a conglomerate counted once. α = 0 is the standalone baseline.
+From the 54 traced runs plus nine traced α = 0 runs (moment rule, power law; means over three replications). Ranks are of log market share within the market (50 firms) at an origin t every 100 periods and at t + 100. Spearman: rank correlation across the two dates; top-decile persistence: share of a market's five largest firms at t still among the five largest at t + 100; leader turnover: share of markets whose largest firm has changed; mean rank change: mean absolute change in rank. The hit-free sample drops every firm lifted at the floor in (t, t + 100] and re-ranks the rest. Owners: across the economy, a conglomerate counted as one owner. α = 0 is the standalone baseline.
 
 **Table A17 — Rank mobility within markets and persistence of owners, lag 100 periods**
 
