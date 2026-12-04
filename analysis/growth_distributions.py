@@ -347,10 +347,10 @@ def draw(hist, edges=None):
             xx = np.linspace(lo, hi, 400)
             b, m = h.laplace_b.iloc[0], h['median'].iloc[0]
             ax.plot(xx, np.exp(-np.abs(xx - m) / b) / (2 * b), '-', lw=1, color=colors[st], alpha=0.8)
-        ax.set_yscale('log'); ax.set_ylim(1e-6, 2); ax.set_xlim(-6, 6)
+        ax.set_yscale('log'); ax.set_ylim(1e-6, 50); ax.set_xlim(-6, 6)
         ax.set_title(f'({"abc"[k]}) {names[fam]}', loc='left')
         ax.set_xlabel('log growth, market-demeaned, / $q_m$')
-        ax.legend(loc='lower center')
+        ax.legend(loc='upper left')  # above the data: headroom to 50, densities peak near 1
     axes[0].set_ylabel('density (log scale)')
     out = os.path.join(ROOT, 'figures', 'appendix')
     os.makedirs(out, exist_ok=True)
