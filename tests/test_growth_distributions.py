@@ -109,7 +109,8 @@ def test_outputs():
     import pandas as pd
     d = pd.read_csv(os.path.join(ROOT, 'pilot_d', 'growth_distributions.csv'))
     s = d[d.table == 'status']
-    assert len(s) == 9 * 2 * 4 and set(s.measure) == {'raw', 'demeaned', 'standardized', 'prelift'}
+    # C44: 3 families x 6 alphas (0.05-0.3 and 0.5-0.9)
+    assert len(s) == 18 * 2 * 4 and set(s.measure) == {'raw', 'demeaned', 'standardized', 'prelift'}
     # K bins partition the members up to firms whose pooled unit was not identifiable (K < 2)
     k = d[d.table == 'K'].groupby(['family', 'alpha', 'measure']).n.sum()
     m = s[s.status == 'member'].set_index(['family', 'alpha', 'measure']).n

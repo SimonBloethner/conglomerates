@@ -4,6 +4,11 @@ C41: growth-rate distributions of members and standalones, from the 27 pilot D t
 Usage (from the repository root):
     python analysis/growth_distributions.py <trace_dir> [--pilot d]       # CSVs and the figure
     python analysis/growth_distributions.py --tables [--pilot d]          # markdown tables from the CSVs (stdout)
+    python analysis/growth_distributions.py --figure [--pilot d]          # Figure B1 from growth_density_hist.csv
+    The pilot defaults to d here (the traces are pilot D runs; pilot C has none), unlike the other scripts.
+    <trace_dir> without --alphas reads the 27 traces at ALPHAS (0.05, 0.1, 0.3); if the CSVs also hold rows at other
+    alphas (C44's 0.5-0.9, from another trace directory), they are not rewritten: the regenerated rows must equal
+    the stored ones for the selected alphas, and only the figure and growth_density_hist.csv are written.
     C44: <trace_dir> --alphas 0.5,0.7,0.9 selects those traces and appends their rows to both CSVs
     (run_traces.append_csv); the density figure is drawn at FIG_ALPHA only, so it is redrawn only if FIG_ALPHA is
     among the selected alphas.
@@ -294,10 +299,41 @@ def main_compute(trace_dir, pdir, alphas=None):
         else:
             print(f'figure not redrawn: alpha = {FIG_ALPHA} is not among {alphas}')
         return
+    if keep_other_alphas(pdir, df, pd.DataFrame(excl)):
+        figure(fig_data, edges, pdir)
+        return
     df.to_csv(os.path.join(ROOT, pdir, 'growth_distributions.csv'), index=False)
     pd.DataFrame(excl).to_csv(os.path.join(ROOT, pdir, 'growth_distributions_exclusions.csv'), index=False)
     figure(fig_data, edges, pdir)
     print('wrote', os.path.join(pdir, 'growth_distributions.csv'), len(df), 'rows')
+
+
+def keep_other_alphas(pdir, df, excl):
+    """True if the stored CSVs hold alphas outside this run's selection (C44 appended 0.5-0.9 from another trace
+    directory): then they are left as they are, after checking that this run's rows equal the stored rows of the
+    selected alphas as CSV text. Rewriting them with this run's rows alone would drop the other alphas."""
+    import io
+    keep = False
+    for name, new in (('growth_distributions.csv', df), ('growth_distributions_exclusions.csv', excl)):
+        path = os.path.join(ROOT, pdir, name)
+        if not os.path.exists(path):
+            continue
+        old = pd.read_csv(path, float_precision='round_trip')
+        if set(old.alpha) <= set(new.alpha):
+            continue
+        keep = True
+        buf = io.StringIO()
+        new.to_csv(buf, index=False)
+        sel = old[old.alpha.isin(set(new.alpha))]
+        buf_old = io.StringIO()
+        sel.to_csv(buf_old, index=False)
+        if buf.getvalue() != buf_old.getvalue():
+            raise SystemExit(f'{name}: the regenerated rows differ from the stored rows at alphas '
+                             f'{sorted(set(new.alpha))}; the file also holds {sorted(set(old.alpha) - set(new.alpha))} '
+                             'and is not rewritten. Compare the two before replacing anything.')
+        print(f'{name}: regenerated rows equal the stored ones; kept as is (it also holds alphas '
+              f'{sorted(set(old.alpha) - set(new.alpha))})')
+    return keep
 
 
 def figure(fig_data, edges, pdir='pilot_d'):
@@ -361,7 +397,7 @@ def draw(hist, edges=None):
 
 
 def main():
-    pdir = 'pilot_' + pop_pilot()
+    pdir = 'pilot_' + pop_pilot(default='d')  # only pilot D has traces
     from run_traces import pop_alphas
     alphas = pop_alphas()  # C44
     args = [a for a in sys.argv[1:]]

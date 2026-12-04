@@ -40,7 +40,8 @@ Simulation code for the paper. The model is `collaborative_growth.py`; its flags
     `analysis/approximation_error.py <trace_dir> --rule cv`, `analytics/identity_c39.py`.
   - C40: `run_burnin_c40.py <i> | --report` (burn-in under the moment rule, `submit_burnin_c40.sh`).
   - C41: `analysis/growth_distributions.py <trace_dir> --pilot d | --tables --pilot d` (growth-rate distributions of
-    members and standalones from the traces; `diagnostics/c41_note.md`).
+    members and standalones from the traces; `diagnostics/c41_note.md`). Fig. B1 without the traces:
+    `analysis/growth_distributions.py --figure` (from `pilot_d/growth_density_hist.csv`; this script defaults to pilot D).
   - C42: `analysis/rank_mobility.py <trace_dir> [--range-sd] --pilot d | --tables | --range-sd-tables --pilot d` (rank
     mobility within markets and of owners, and the May article's per-firm rank range and SD, from the traces; the α = 0 traces by `analysis/run_traces.py <trace_dir> --alpha0 --index K --pilot d`);
     `analytics/accept_c42.py --append-tidy | --table | --acceptance | --composition | --decomposition` (the accept
