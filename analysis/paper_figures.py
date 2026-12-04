@@ -55,7 +55,7 @@ CAPTIONS = {
     "fig3_owner_return": ("Member--standalone net-return gap. (a) Mean (solid) and median (dashed) gap by family and $\\alpha$, percentage points per period; (b) the gap by conglomerate size ($K = 2$, 3--4, $5+$) at $\\alpha = 0.3$; (c) floor hits per firm-period by status (standalone solid, member dashed). From the 54 traced runs, three per family and $\\alpha$.", "fig:owner_return"),
             "fig4_hill_alpha": ("Tail exponent against the sharing rate. Hill exponent of within-market shares: medians by family over the main block, the $\\alpha = 0.6$--$0.8$ cells and the $\\alpha = 0.9$ cell as lines; the search block ($p = 0.2$ and $1$ against the baseline $0.05$) as hollow squares, one per cell; the endogenous block as one diamond per family at its median adopted rate. The exponent rises with $\\alpha$, slowly to $0.5$ and steeply beyond, and does not respond to scope: the search block raises scope by a third to two thirds at the same rate and sits on the curve.", "fig:hill"),
     "fig5_burstiness": ("Clustering of floor hits. Index of dispersion of floor hits per market-period --- the variance of the number of hits in a market-period over periods, divided by its mean --- by family and $\\alpha$, median and IQR over markets and the traced replications; the dotted line is the binomial reference $1 - p$ that independent hits at the observed rate $p$ would give. Values above it mean that hits cluster within market-periods.", "fig:burstiness"),
-    "fig6_consent": ("Consent by scope. (a) Acceptance rate by size $K$ of the prospective conglomerate at $\\alpha = 0.3$ under the moment and loggain rules ($p = 0.05$ and $p = 1$); (b) the equal-weight marginal gain of the $K$-th member, the incumbents' gain from a floor-sized recruit and the marginal cost, log axis; (c) the binding member's estimated gain by $K$ (median and IQR).", "fig:consent"),
+    "fig6_consent": ("Consent by scope. (a) Acceptance rate by size $K$ of the prospective conglomerate at $\\alpha = 0.3$ under the moment rule (solid), the loggain rule (dashed) and the moment rule with every firm proposing every period, $p = 1$ (dotted); (b) the equal-weight marginal gain of the $K$-th member, the incumbents' gain from a floor-sized recruit and the marginal cost, log axis; (c) the binding member's estimated gain by $K$ (median and IQR).", "fig:consent"),
 }
 
 
@@ -101,7 +101,7 @@ def fig1(d, c, b, out):
     ax1.set_title("(a) scope; $K^*$ as ticks, loggain dashed", loc="left")
     ax2.set_xlabel(r"sharing rate $\alpha$"); ax2.set_ylabel("pooled capital share")
     ax2.set_ylim(0, 1); ax2.set_title("(b) pooled capital", loc="left")
-    ax1.legend(loc="upper left")
+    ax2.legend(loc="lower right")
     save(fig, out, "fig1_scope")
 
 
@@ -203,7 +203,7 @@ def fig5(root, out):
         ax.fill_between(h.alpha, h.D_p25, h.D_p75, color=COLOR[f], alpha=0.15, lw=0)
         ax.plot(h.alpha, h.D_binomial, color=COLOR[f], ls=":", lw=1.0)
     ax.set_xlabel(r"$\alpha$"); ax.set_ylabel("index of dispersion")
-    ax.set_ylim(0, None); ax.legend(loc="lower left"); ax.set_title("solid: observed (IQR shaded); dotted: binomial", loc="left")
+    ax.set_ylim(0, None); ax.legend(loc="upper right"); ax.set_title("solid: observed (IQR shaded); dotted: binomial", loc="left")
     save(fig, out, "fig5_burstiness")
 
 
@@ -213,6 +213,7 @@ def fig6(root, out):
     al = pd.read_csv(os.path.join(root, "pilot_c", "acceptance_by_K.csv"))
     kw = pd.read_csv(os.path.join(root, "pilot_d", "acceptance_by_K_w_pooled.csv"))
     sel = lambda a: a[(a.block == "main") & (a.alpha == 0.3) & (a.p == 0.05) & (a.K <= 12)]
+    a1 = am[(am.block == "search") & (am.alpha == 0.3) & (am.p == 1.0) & (am.K <= 12)]   # moment rule, every firm proposes every period
     am, al = sel(am), sel(al)
     fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.1), gridspec_kw={"wspace": 0.38})
     for ax in axes:
@@ -222,8 +223,10 @@ def fig6(root, out):
         g = med(am[am.family == f], "K", ["acceptance"]); gl = med(al[al.family == f], "K", ["acceptance"])
         ax.plot(g.K, g.acceptance, color=COLOR[f], marker=MARKER[f], label=LABEL[f])
         ax.plot(gl.K, gl.acceptance, color=COLOR[f], marker=MARKER[f], mfc="white", ls="--", lw=1.0)
+        g1 = med(a1[a1.family == f], "K", ["acceptance"])
+        ax.plot(g1.K, g1.acceptance, color=COLOR[f], ls=":", lw=1.0)
     ax.set_xlabel("size $K$ of the prospective conglomerate"); ax.set_ylabel("share of feasible proposals accepted")
-    ax.set_ylim(0, 1); ax.set_title("(a) acceptance: moment (solid),\nloggain (dashed)", loc="left", fontsize=8); ax.legend()
+    ax.set_ylim(0, 1); ax.set_title("(a) acceptance: moment (solid), loggain (dashed),\nmoment at $p = 1$ (dotted)", loc="left", fontsize=8); ax.legend()
     ax = axes[1]
     for f in FAMILIES:
         g = med(am[am.family == f], "K", ["marginal_gain_into_K", "marginal_cost_into_K"])

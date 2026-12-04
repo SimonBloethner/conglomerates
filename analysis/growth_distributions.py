@@ -290,45 +290,68 @@ def main_compute(trace_dir, pdir, alphas=None):
         append_csv(os.path.join(ROOT, pdir, 'growth_distributions.csv'), df)
         append_csv(os.path.join(ROOT, pdir, 'growth_distributions_exclusions.csv'), pd.DataFrame(excl))
         if fig_data:
-            figure(fig_data, edges)
+            figure(fig_data, edges, pdir)
         else:
             print(f'figure not redrawn: alpha = {FIG_ALPHA} is not among {alphas}')
         return
     df.to_csv(os.path.join(ROOT, pdir, 'growth_distributions.csv'), index=False)
     pd.DataFrame(excl).to_csv(os.path.join(ROOT, pdir, 'growth_distributions_exclusions.csv'), index=False)
-    figure(fig_data, edges)
+    figure(fig_data, edges, pdir)
     print('wrote', os.path.join(pdir, 'growth_distributions.csv'), len(df), 'rows')
 
 
-def figure(fig_data, edges):
+def figure(fig_data, edges, pdir='pilot_d'):
+    """Figure B1. Also writes <pilot>/growth_density_hist.csv (the binned densities and fit parameters) so the
+    figure can be redrawn without the traces: python analysis/growth_distributions.py --figure [--pilot d]."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     mid = 0.5 * (edges[1:] + edges[:-1])
     fams = [f for f in FIG_FAMILIES if f in fig_data]
-    fig, axes = plt.subplots(1, len(fams), figsize=(4.2 * len(fams), 3.6), sharey=True)
-    axes = np.atleast_1d(axes)
-    names = {'normal': 'normal', 'laplace': 'Laplace', 't3': '$t_3$'}
-    colors = {'standalone': '#4C72B0', 'member': '#C44E52'}
-    for ax, fam in zip(axes, fams):
+    rows = []
+    for fam in fams:
         for st in ('standalone', 'member'):
             h, s = fig_data[fam][st]
-            ok = h > 0
-            ax.plot(mid[ok], h[ok], 'o', ms=2.5, color=colors[st], label=f'{st}s (sd {s["sd"]:.2f})')
-            # ML Laplace fit: location the sample median, scale mean |x - median|
-            xx = np.linspace(edges[0], edges[-1], 400)
-            ax.plot(xx, np.exp(-np.abs(xx - s['median']) / s['laplace_b']) / (2 * s['laplace_b']),
-                    '-', lw=1, color=colors[st], alpha=0.8)
-        ax.set_yscale('log')
-        ax.set_ylim(1e-6, 2)
-        ax.set_xlim(-6, 6)
-        ax.set_title(f'{names[fam]}, α = {FIG_ALPHA:g}')
-        ax.set_xlabel('log growth before any floor lift, market-demeaned, / $q_m$', fontsize=8)
-        ax.grid(True, alpha=0.3)
-        ax.legend(fontsize=7, loc='lower center')
+            for m, hv in zip(mid, h):
+                rows.append({'family': fam, 'status': st, 'mid': m, 'density': hv, 'sd': s['sd'],
+                             'median': s['median'], 'laplace_b': s['laplace_b']})
+    pd.DataFrame(rows).to_csv(os.path.join(ROOT, pdir, 'growth_density_hist.csv'), index=False)
+    draw(pd.DataFrame(rows), edges)
+
+
+def draw(hist, edges=None):
+    """Draw Figure B1 from the binned densities, in the style of analysis/paper_figures.py."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    TEXT = "#333333"
+    plt.rcParams.update({
+        "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "legend.fontsize": 8,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#888888",
+        "axes.labelcolor": TEXT, "xtick.color": TEXT, "ytick.color": TEXT, "text.color": TEXT,
+        "grid.color": "#e3e3e3", "grid.linewidth": 0.6, "axes.grid": True, "axes.axisbelow": True,
+        "lines.linewidth": 1.6, "lines.markersize": 5, "legend.frameon": False,
+        "figure.dpi": 150, "savefig.bbox": "tight",
+    })
+    fams = [f for f in FIG_FAMILIES if f in set(hist.family)]
+    fig, axes = plt.subplots(1, len(fams), figsize=(3.4 * len(fams), 3.0), sharey=True)
+    axes = np.atleast_1d(axes)
+    names = {'normal': 'normal', 'laplace': 'Laplace', 't3': '$t_3$'}
+    colors = {'standalone': '#555555', 'member': '#D55E00'}
+    lo, hi = (edges[0], edges[-1]) if edges is not None else (hist.mid.min(), hist.mid.max())
+    for k, (ax, fam) in enumerate(zip(axes, fams)):
+        for st in ('standalone', 'member'):
+            h = hist[(hist.family == fam) & (hist.status == st)]
+            ok = h.density > 0
+            ax.plot(h.mid[ok], h.density[ok], 'o', ms=2.5, color=colors[st], label=f'{st}s (sd {h.sd.iloc[0]:.2f})')
+            xx = np.linspace(lo, hi, 400)
+            b, m = h.laplace_b.iloc[0], h['median'].iloc[0]
+            ax.plot(xx, np.exp(-np.abs(xx - m) / b) / (2 * b), '-', lw=1, color=colors[st], alpha=0.8)
+        ax.set_yscale('log'); ax.set_ylim(1e-6, 2); ax.set_xlim(-6, 6)
+        ax.set_title(f'({"abc"[k]}) {names[fam]}', loc='left')
+        ax.set_xlabel('log growth, market-demeaned, / $q_m$')
+        ax.legend(loc='lower center')
     axes[0].set_ylabel('density (log scale)')
-    fig.suptitle('Growth-rate densities, pilot D traces, all firm-periods (lines: ML Laplace fits)', fontsize=10)
-    fig.tight_layout()
     out = os.path.join(ROOT, 'figures', 'appendix')
     os.makedirs(out, exist_ok=True)
     for ext in ('pdf', 'png'):
@@ -344,6 +367,8 @@ def main():
     args = [a for a in sys.argv[1:]]
     if args == ['--tables']:
         tables(pdir)
+    elif args == ['--figure']:
+        draw(pd.read_csv(os.path.join(ROOT, pdir, 'growth_density_hist.csv')))
     elif len(args) == 1:
         main_compute(args[0], pdir, alphas)
     else:
