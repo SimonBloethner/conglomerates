@@ -128,8 +128,7 @@ def fig2(d, c, b, out):
     for f in FAMILIES:
         g = med(w[w.log_family == f], "lookback", ["K_mean"]); gl = med(wc[wc.log_family == f], "lookback", ["K_mean"])
         ax.plot(g.lookback, g.K_mean, color=COLOR[f], marker=MARKER[f], label=LABEL[f])
-        if len(gl):   # the loggain lookback block covers Laplace and t3 only until C44b
-            ax.plot(gl.lookback, gl.K_mean, color=COLOR[f], ls="--", lw=1.0, marker=MARKER[f], mfc="white", ms=4)
+        ax.plot(gl.lookback, gl.K_mean, color=COLOR[f], ls="--", lw=1.0, marker=MARKER[f], mfc="white", ms=4)
     ax.set_xscale("log"); ax.set_xticks([20, 50, 100, 200, 500]); ax.set_xticklabels(["20", "50", "100", "200", "500"]); ax.minorticks_off()
     ax.set_xlabel("window length $l$"); ax.set_ylabel("mean members per conglomerate, $K$")
     ax.set_title(r"(c) window, $\alpha = 0.3$", loc="left"); ax.legend(loc="upper left")

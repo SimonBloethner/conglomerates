@@ -189,14 +189,14 @@ def table3(d, c, b, out):
 # ---------------------------------------------------------------- Table 3b
 def table3b(d, c, out):
     L = [20, 50, 100, 200, 500]
-    x = d[(d.block.isin(["lookback", "main"])) & (d.cost_type == "power_law") & (d.alpha.isin([0.1, 0.3])) & (d.log_family.isin(["laplace", "t3"]))]
-    xc = c[(c.block.isin(["lookback", "main"])) & (c.cost_type == "power_law") & (c.alpha.isin([0.1, 0.3])) & (c.log_family.isin(["laplace", "t3"])) & (c.decision_rule == "loggain")]
+    x = d[(d.block.isin(["lookback", "main"])) & (d.cost_type == "power_law") & (d.alpha.isin([0.1, 0.3]))]
+    xc = c[(c.block.isin(["lookback", "main"])) & (c.cost_type == "power_law") & (c.alpha.isin([0.1, 0.3])) & (c.decision_rule == "loggain")]
     g = med(x, ["log_family", "alpha", "lookback"], ["K_mean"]); gc = med(xc, ["log_family", "alpha", "lookback"], ["K_mean"])
     rows = []
-    for fam in ["laplace", "t3"]:
+    for fam in FAM:
         for a in [0.1, 0.3]:
             rows.append([FAMTEX[fam] + ", $K$", f"{a:g}"] + [f"{g.loc[(fam, a, l)].K_mean:.1f} / {gc.loc[(fam, a, l)].K_mean:.1f}" for l in L])
-    note = ("Cells: moment / loggain. Floor exits per period do not depend on $l$ (35--38 under Laplace, 41--47 under $t_3$ at $\\alpha = 0.3$); "
+    note = ("Cells: moment / loggain. Floor exits per period do not depend on $l$ (23--26 under normal, 35--38 under Laplace, 41--47 under $t_3$ at $\\alpha = 0.3$); "
             "voluntary exits are nil at every $l$ under the moment rule and fall from about five per period at $l = 20$ to none beyond $l = 200$ under loggain.")
     open(os.path.join(out, "table3b_window.tex"), "w").write(
         table(rows, ["Family", "$\\alpha$"] + [f"$l = {L[0]}$"] + [str(l) for l in L[1:]], "Window length, power-law cost; medians over five replications",
