@@ -153,7 +153,7 @@ Now suppose there are two firms $i$ and $j$ in a conglomerate, and suppose witho
     \label{fig:log}
 \end{figure}
 
-One can interpret this as raising the base of state $s_{jt+1}$ on which $j$'s next return acts. Extending this example to a multiplicative process consisting of normally distributed log returns of mean $\mu$ and standard deviation $\sigma$, the time-average growth rate without sharing converges to
+One can interpret this as raising the base of state $s_{jt+1}$ on which $j$'s next return acts. Extending this example to the continuous-time multiplicative process of \citet{peters2022ergodicity}, geometric Brownian motion with drift $\mu$ and volatility $\sigma$, where $\mu$ is the ensemble-average growth rate, the time-average growth rate without sharing converges to
 
 \begin{gather}
     \label{eq:diversification}
@@ -161,7 +161,7 @@ One can interpret this as raising the base of state $s_{jt+1}$ on which $j$'s ne
 \end{gather}
 
 In addition to the mean $\mu$, the fluctuation term $\frac{\sigma^2}{2}$ has an outsized impact on the growth rate, as the impact of negative fluctuations on the log outweighs that of equally-sized positive fluctuations. We can easily demonstrate this since even when gaining and losing at the same rate the overall outcome will be net negative: $(1 - \epsilon_t)(1 + \epsilon_t) = 1 - \epsilon_t^2 < 1$ for any $\epsilon_t > 0$. This dynamic is referred to as \textit{variance drain} \citep{messmore1995variance} or \textit{volatility drag} \citep{spitznagel2021safe}. Reducing the magnitude of fluctuations is the largest lever for increasing the growth rate.
-This connects directly to the pooling result. Following \citet{peters2022ergodicity}, with $K$ firms whose growth increments $\delta_i$ are independently drawn from the same distribution $\mathcal{N}(\mu, \sigma^2)$ and who share their absolute increments equally each period, the time-average growth rate of each firm becomes
+This connects directly to the pooling result. Following \citet{peters2022ergodicity}, with $K$ firms that follow independent copies of the same process and share their absolute increments equally each period, the time-average growth rate of each firm becomes
 
 \begin{gather}
     \label{eq:pooling_improvement}
@@ -170,7 +170,7 @@ This connects directly to the pooling result. Following \citet{peters2022ergodic
 
 As the number of firms $K$ in a conglomerate increases, the drag imposed by fluctuations decreases. In the limit $K \to \infty$ each firm is able to realize the ensemble average $\mu$ at every period. Note that the closed-form result in equation~\ref{eq:pooling_improvement} requires identical $(\mu, \sigma)$ across pool members and equal sharing weights.
 
-The identity is exact for log-normal returns and holds to second order in general: compound growth is the mean log return less half its variance. Half the variance reduction that pooling in a conglomerate delivers is therefore its gain in compound growth, which \citet{booth1992diversification} term the ``diversification return'', and which is widely used in practice \citep{erb2006strategic}. It also follows that a conglomerative arrangement whose value lies in the fluctuations it removes is undervalued by any evaluation that averages over typical periods:
+The identity is exact for geometric Brownian motion and holds to second order in general: compound growth is the mean arithmetic return less half its variance. Half the variance reduction that pooling in a conglomerate delivers is therefore its gain in compound growth, which \citet{booth1992diversification} term the ``diversification return'', and which is widely used in practice \citep{erb2006strategic}. It also follows that a conglomerative arrangement whose value lies in the fluctuations it removes is undervalued by any evaluation that averages over typical periods:
 its benefit lies in those realizations that an ensemble average weights by their probability and a single firm's history weights by their consequence \citep{peters2019ergodicity}.
 
 The same arithmetic is known in population biology, where what selection maximizes in a fluctuating environment is the geometric mean of fitness rather than its arithmetic mean, and variance lowers it by the same second-order term \citep{lewontin1969population, gillespie1974natural}. Pooling between firms is, in that vocabulary, a bet-hedging arrangement: it gives up nothing in mean and buys a reduction in variance.
@@ -226,7 +226,7 @@ $$\delta_{it} = (1-\alpha)\, e^{\tilde r_{it}} + \alpha \sum_{j \in C} \omega_{j
 
 Pooling operates on gross factors: a member keeps $(1 - \alpha)$ of its own factor and receives $\alpha$ of the conglomerate's capital-weighted factor. With $\alpha = 0$ the expression reduces to standalone growth minus the coordination cost, so at $\alpha = 0$ no conglomerate can pass the consent test of Section~\ref{sec:decision}, and the baseline is an economy of unaffiliated firms facing the same opportunity process as every other scenario. With $\alpha = 1$ all members grow at the conglomerate's rate. Within a period pooling is a pure redistribution among members. However, across periods it changes each member's growth path, which is the sense in which it differs from diversification by the firms' owners.
 
-Section~\ref{sec:Background} gives a firm's time-average growth to second order as its mean log return less half its variance. Pooling leaves the mean where it was, since every member has the same drift $g$, and changes the variance, so the gain in time-average growth of member $i$ from a conglomerate $C$ operating at rate $\alpha$ is, to the same order,
+Section~\ref{sec:Background} gives a firm's time-average growth to second order as its mean arithmetic return less half its variance. Pooling leaves the mean where it was, since every member has the same drift $g$, and changes the variance, so the gain in time-average growth of member $i$ from a conglomerate $C$ operating at rate $\alpha$ is, to the same order,
 
 \begin{align*}
 \Delta_i(C,\alpha) &= \tfrac12\Big[(1-\alpha)\,V(\epsilon_i) + \alpha\sum_{j\in C}\omega_j\,V(\epsilon_j) - V(y_i)\Big] - \Phi(K), \\
@@ -241,7 +241,7 @@ which at $\alpha = 1$ is $\sigma^2/2 \cdot (1 - 1/K)$, the gain from pooling imp
 
 $$\Delta(K,\alpha)-\Delta(K-1,\alpha) \;=\; \tfrac12\,\alpha(2-\alpha)\,\sigma^2\Big[\frac{1}{K-1}-\frac{1}{K}\Big] \;-\; \big[\Phi(K)-\Phi(K-1)\big],$$
 
-which falls as $1/K^2$ while the marginal cost rises. With unequal weights the entrant's size matters as much as its count. An entrant of weight $\omega$ into a conglomerate of $K - 1$ equal incumbents lowers each incumbent's pooled variance by an amount that vanishes with $\omega$, $\alpha \sigma^2 \omega / (K - 1)$ to first order, so a recruit that arrives at the floor brings the incumbents a small fraction of the equal-weight figure.
+which falls as $1/K^2$ while the marginal cost rises. With unequal weights the entrant's size matters as much as its count. An entrant of weight $\omega$ into a conglomerate of $K - 1$ equal incumbents lowers each incumbent's pooled variance by an amount that vanishes with $\omega$, $2\alpha \sigma^2 \omega / (K - 1)$ to first order, and raises its growth by half that, so a recruit that arrives at the floor brings the incumbents a small fraction of the equal-weight figure.
 
 The cost $\Phi(K)$ is a uniform growth drag: every member's capital is charged the same rate, so the cost falls on members in proportion to size. We use four functional forms,
 

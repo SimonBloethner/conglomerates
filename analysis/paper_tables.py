@@ -195,8 +195,9 @@ def table3b(d, c, out):
     for fam in FAM:
         for a in [0.1, 0.3]:
             rows.append([FAMTEX[fam] + ", $K$", f"{a:g}"] + [f"{g.loc[(fam, a, l)].K_mean:.1f} / {gc.loc[(fam, a, l)].K_mean:.1f}" for l in L])
-    note = ("Cells: moment / loggain. Floor exits per period do not depend on $l$ (23--26 under normal, 35--38 under Laplace, 41--47 under $t_3$ at $\\alpha = 0.3$); "
-            "voluntary exits are nil at every $l$ under the moment rule and fall from about five per period at $l = 20$ to none beyond $l = 200$ under loggain.")
+    note = ("Cells: moment / loggain. Floor exits per period do not depend on $l$ (23--26 under normal, 34--38 under Laplace, 41--47 under $t_3$ at $\\alpha = 0.3$); "
+            "voluntary exits are nil at every $l$ under the moment rule and fall from about five per period at $l = 20$ to none beyond $l = 200$ under loggain. "
+            "The lookback block has seeds of its own, so its $l = 50$ column can differ from the main-block cell by a tenth of a member.")
     open(os.path.join(out, "table3b_window.tex"), "w").write(
         table(rows, ["Family", "$\\alpha$"] + [f"$l = {L[0]}$"] + [str(l) for l in L[1:]], "Window length, power-law cost; medians over five replications",
               "tab:window", note=note))
@@ -328,7 +329,7 @@ def table5(d, root, out):
     from scipy.stats import spearmanr
     units, fixed = [], []
     for fam in FAM:
-        r = g.loc[fam]; s = sc[sc.log_family == fam]
+        r = g.loc[fam]; s = sc[(sc.log_family == fam) & (sc.cost_type == "power_law")]
         rho = spearmanr(s.alpha_tavg, s.mean_iqr).correlation
         rows.append([FAMTEX[fam], f(r.alpha_adopted_mean, 2), f(r.alpha_adopted_median, 2), f(r.alpha_adopted_share1, 2), f(r.K_mean),
                      f(r.cong_capital_share_median, 2), f(r.hill_exponent_median, 2), f(rho, 2)])
