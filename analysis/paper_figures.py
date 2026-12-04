@@ -124,7 +124,7 @@ def fig2(d, c, b, out):
     axes[0].set_ylabel("$K / K^*$"); axes[1].set_ylabel("$K / K^*$"); axes[0].legend(loc="upper left")
     ax = axes[2]
     w = d[(d.block.isin(["lookback", "main"])) & (d.cost_type == "power_law") & (d.alpha == 0.3) & (d.log_family.isin(FAMILIES))]
-    wc = c[(c.block.isin(["lookback", "main"])) & (c.cost_type == "power_law") & (c.alpha == 0.3) & (c.log_family.isin(["laplace", "t3"])) & (c.decision_rule == "loggain")]
+    wc = c[(c.block.isin(["lookback", "main"])) & (c.cost_type == "power_law") & (c.alpha == 0.3) & (c.log_family.isin(FAMILIES)) & (c.decision_rule == "loggain")]
     for f in FAMILIES:
         g = med(w[w.log_family == f], "lookback", ["K_mean"]); gl = med(wc[wc.log_family == f], "lookback", ["K_mean"])
         ax.plot(g.lookback, g.K_mean, color=COLOR[f], marker=MARKER[f], label=LABEL[f])
